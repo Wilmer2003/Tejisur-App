@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/tejisur_background"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/tvTituloLogistica"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityHeading="true"
+        android:background="@color/tejisur_primary"
+        android:padding="16dp"
+        android:text="@string/logistica_pedido"
+        android:textColor="@color/white"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+
+    <ScrollView
+        android:id="@+id/scrollLogistica"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/tvOrigenLogistica"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/logistica_origen_demo"
+                android:textColor="@color/tejisur_text_secondary"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvEtiquetaOrden"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:labelFor="@id/spinnerOrdenLogistica"
+                android:text="@string/logistica_orden_compra"
+                android:textColor="@color/tejisur_primary"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/spinnerOrdenLogistica"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_card" />
+
+            <TextView
+                android:id="@+id/tvContextoLogistica"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textColor="@color/tejisur_text_primary"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/tvEstadoLogistica"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:accessibilityLiveRegion="polite"
+                android:background="@drawable/bg_card"
+                android:padding="14dp"
+                android:textColor="@color/tejisur_primary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/listaDetalleLogistica"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/tvAyudaLogistica"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textColor="@color/tejisur_text_secondary"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/btnAccionLogistica"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:minHeight="48dp"
+                android:backgroundTint="@color/tejisur_primary"
+                android:textAllCaps="false"
+                android:textColor="@color/white" />
+
+            <Button
+                android:id="@+id/btnVolverLogistica"
+                style="?attr/borderlessButtonStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/logistica_volver_pedido"
+                android:textAllCaps="false"
+                android:textColor="@color/tejisur_primary" />
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:id="@+id/navLogistica"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:background="@color/tejisur_surface"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/navPedido"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?android:attr/selectableItemBackground"
+            android:gravity="center"
+            android:text="@string/logistica_pedido"
+            android:textSize="13sp"
+            app:drawableTopCompat="@drawable/ic_inventory_2" />
+
+        <TextView
+            android:id="@+id/navPaquetes"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?android:attr/selectableItemBackground"
+            android:gravity="center"
+            android:text="@string/logistica_paquetes"
+            android:textSize="13sp"
+            app:drawableTopCompat="@drawable/ic_badge" />
+
+        <TextView
+            android:id="@+id/navConformidad"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?android:attr/selectableItemBackground"
+            android:gravity="center"
+            android:text="@string/logistica_conformidad"
+            android:textSize="13sp"
+            app:drawableTopCompat="@drawable/ic_fact_check" />
+    </LinearLayout>
+</LinearLayout>

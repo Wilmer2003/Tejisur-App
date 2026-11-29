@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="modulo_planta">Producción y calidad</string>
+    <string name="modulo_logistica">Logística</string>
+    <string name="logistica_pedido">Pedido</string>
+    <string name="logistica_paquetes">Paquetes</string>
+    <string name="logistica_conformidad">Conformidad</string>
+    <string name="logistica_origen_demo">Pedidos de ejemplo del prototipo · Cambios guardados en este dispositivo.</string>
+    <string name="logistica_orden_compra">Orden de compra</string>
+    <string name="logistica_seleccionar_oc">Seleccione una orden de compra</string>
+    <string name="logistica_contexto">%1$s\nOrden de compra: %2$s\nOrden de trabajo: %3$s</string>
+    <string name="logistica_producto">%1$s · %2$s</string>
+    <string name="logistica_cantidades">Esperadas: %1$d\nPreparadas: %2$d</string>
+    <string name="logistica_sin_diferencias">Sin diferencias</string>
+    <string name="logistica_con_diferencias">Preparación con diferencias</string>
+    <string name="logistica_coincide">Cantidad coincidente</string>
+    <string name="logistica_faltante">Faltan %1$d prendas</string>
+    <string name="logistica_sobrante">Sobran %1$d prendas</string>
+    <string name="logistica_no_solicitado">Producto no solicitado: %1$d prendas preparadas</string>
+    <string name="logistica_pedido_ayuda">Compruebe cada producto y su cantidad antes de validar el despacho.</string>
+    <string name="logistica_volver_pedido">Volver al pedido</string>
+</resources>

@@ -18,6 +18,7 @@ import com.app_moviles.tejisurapp.calidad.ui.CalidadViewModel
 import com.app_moviles.tejisurapp.calidad.ui.ConsultaDefectosFragment
 import com.app_moviles.tejisurapp.calidad.ui.RegistroInspeccionFragment
 import com.app_moviles.tejisurapp.databinding.ActivityMainBinding
+import com.app_moviles.tejisurapp.logistica.ui.LogisticaFragment
 import com.app_moviles.tejisurapp.produccion.model.AlertaMerma
 import com.app_moviles.tejisurapp.produccion.ui.ConsultaMermasFragment
 import com.app_moviles.tejisurapp.produccion.ui.LoginFragment
@@ -28,7 +29,7 @@ import com.app_moviles.tejisurapp.produccion.ui.RegistroMermaFragment
 class MainActivity : AppCompatActivity() {
 
     // PASO 01: Declaro mi variable con el tipo de control
-    enum class Seccion { LOGIN, CONSUMO, MERMA, CONSULTA, INSPECCION, DEFECTOS }
+    enum class Seccion { LOGIN, CONSUMO, MERMA, CONSULTA, INSPECCION, DEFECTOS, LOGISTICA }
 
     private lateinit var binding: ActivityMainBinding
 
@@ -59,6 +60,8 @@ class MainActivity : AppCompatActivity() {
         binding.navConsulta.setOnClickListener { mostrarSeccion(Seccion.CONSULTA) }
         binding.navInspeccion.setOnClickListener { mostrarSeccion(Seccion.INSPECCION) }
         binding.navDefectos.setOnClickListener { mostrarSeccion(Seccion.DEFECTOS) }
+        binding.navPlanta.setOnClickListener { mostrarSeccion(Seccion.CONSUMO) }
+        binding.navLogistica.setOnClickListener { mostrarSeccion(Seccion.LOGISTICA) }
 
         // HU16 - Alerta por merma excesiva
         viewModel.alertaMerma.observe(this) { evento ->
@@ -82,7 +85,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun actualizarVisibilidadNavegacion() {
         val esLogin = seccionActual == Seccion.LOGIN
-        binding.llNavegacion.visibility = if (esLogin) View.GONE else View.VISIBLE
+        binding.llModulos.visibility = if (esLogin) View.GONE else View.VISIBLE
+        binding.llNavegacion.visibility = if (esLogin || seccionActual == Seccion.LOGISTICA) View.GONE else View.VISIBLE
+        binding.navPlanta.isSelected = !esLogin && seccionActual != Seccion.LOGISTICA
+        binding.navLogistica.isSelected = seccionActual == Seccion.LOGISTICA
     }
 
     private fun crearFragment(seccion: Seccion): Fragment = when (seccion) {
@@ -92,6 +98,7 @@ class MainActivity : AppCompatActivity() {
         Seccion.CONSULTA -> ConsultaMermasFragment()
         Seccion.INSPECCION -> RegistroInspeccionFragment()
         Seccion.DEFECTOS -> ConsultaDefectosFragment()
+        Seccion.LOGISTICA -> LogisticaFragment()
     }
 
     /** Resalta la pestaña activa con el color primario de TEJISUR. */

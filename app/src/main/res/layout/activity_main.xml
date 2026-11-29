@@ -8,6 +8,37 @@
     android:orientation="vertical"
     tools:context=".MainActivity">
 
+    <LinearLayout
+        android:id="@+id/llModulos"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/tejisur_surface"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/navPlanta"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:background="?android:attr/selectableItemBackground"
+            android:gravity="center"
+            android:text="@string/modulo_planta"
+            android:textColor="@color/tejisur_primary"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/navLogistica"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:background="?android:attr/selectableItemBackground"
+            android:gravity="center"
+            android:text="@string/modulo_logistica"
+            android:textColor="@color/tejisur_primary"
+            android:textStyle="bold" />
+    </LinearLayout>
+
     <FrameLayout
         android:id="@+id/contenedorFragment"
         android:layout_width="match_parent"
