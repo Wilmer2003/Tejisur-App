@@ -19,4 +19,26 @@
     <string name="logistica_no_solicitado">Producto no solicitado: %1$d prendas preparadas</string>
     <string name="logistica_pedido_ayuda">Compruebe cada producto y su cantidad antes de validar el despacho.</string>
     <string name="logistica_volver_pedido">Volver al pedido</string>
+    <string name="logistica_orden_trabajo">Orden de trabajo</string>
+    <string name="logistica_seleccionar_ot">Seleccione una orden de trabajo</string>
+    <string name="logistica_origen_perfil">%1$s · %2$s\nPedidos de ejemplo · Cambios guardados en este dispositivo.</string>
+    <string name="logistica_confirmar_cantidad">Confirmar listos para empaque (%1$d seleccionados)</string>
+    <string name="logistica_paquetes_resumen">Listos para empaque: %1$d de %2$d paquetes</string>
+    <string name="logistica_paquetes_ayuda">Seleccione los paquetes terminados. Puede confirmar un paquete mientras otro continúa pendiente.</string>
+    <string name="logistica_paquete_cantidades">Terminadas: %1$d\nPendientes: %2$d\nEn reproceso: %3$d</string>
+    <string name="logistica_paquete_terminado">Terminado · Disponible para confirmar</string>
+    <string name="logistica_paquete_confirmado">Listo para empaque\n%1$s · %2$s</string>
+    <string name="logistica_paquete_bloqueado">%1$s no puede confirmarse: tiene prendas pendientes o en reproceso.</string>
+    <string name="logistica_paquetes_exito">Paquetes listos para empaque</string>
+    <string name="logistica_confirmacion_detalle">Paquetes: %1$s\nFecha y hora: %2$s\nResponsable: %3$s (%4$s)\n\nDisponibles para validación de Logística.</string>
+    <string name="logistica_volver_paquetes">Volver a paquetes</string>
+    <string name="logistica_error_seleccion">Seleccione al menos un paquete terminado.</string>
+    <string name="logistica_error_no_encontrado">El registro seleccionado no pertenece a esta orden.</string>
+    <string name="logistica_error_paquetes">Hay paquetes pendientes de confirmar como listos para empaque.</string>
+    <string name="logistica_error_sin_validacion">Debe ejecutar una validación correcta del despacho.</string>
+    <string name="logistica_error_discrepancias">Hay discrepancias de producto o cantidad pendientes.</string>
+    <string name="logistica_error_desactualizada">La preparación cambió después de validar. Ejecute una nueva validación.</string>
+    <string name="logistica_ya_conforme">El despacho ya cuenta con conformidad registrada.</string>
+    <string name="logistica_error_guardado">No se pudo guardar la operación. Inténtelo otra vez.</string>
+    <string name="logistica_error_carga">No se pudieron recuperar los datos de Logística. Vuelva a abrir la aplicación.</string>
 </resources>
