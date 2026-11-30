@@ -9,6 +9,7 @@ import com.app_moviles.tejisurapp.logistica.model.CambioLogistica
 import com.app_moviles.tejisurapp.logistica.model.ErrorLogistica
 import com.app_moviles.tejisurapp.logistica.model.EstadoLogistica
 import com.app_moviles.tejisurapp.logistica.model.GestionPaquetes
+import com.app_moviles.tejisurapp.logistica.model.GestionValidacion
 import com.app_moviles.tejisurapp.logistica.model.PerfilLogistica
 import com.google.firebase.auth.FirebaseAuth
 import java.time.LocalDateTime
@@ -80,6 +81,13 @@ class LogisticaViewModel(application: Application) : AndroidViewModel(applicatio
             _estado.value = nuevo
             cambio
         }.getOrElse { CambioLogistica(error = ErrorLogistica.GUARDADO_FALLIDO) }
+    }
+
+    fun validarDespacho(): CambioLogistica {
+        val actual = _estado.value ?: return CambioLogistica(error = ErrorLogistica.GUARDADO_FALLIDO)
+        val despacho = actual.despachos.find { it.ordenCompra == ordenCompra }
+            ?: return CambioLogistica(error = ErrorLogistica.NO_ENCONTRADO)
+        return guardar(GestionValidacion.validar(actual, despacho.id, perfil, LocalDateTime.now()))
     }
 
     private fun notificar() {

@@ -41,4 +41,14 @@
     <string name="logistica_ya_conforme">El despacho ya cuenta con conformidad registrada.</string>
     <string name="logistica_error_guardado">No se pudo guardar la operación. Inténtelo otra vez.</string>
     <string name="logistica_error_carga">No se pudieron recuperar los datos de Logística. Vuelva a abrir la aplicación.</string>
+    <string name="logistica_validacion">Validación del despacho</string>
+    <string name="logistica_validar_despacho">Validar despacho</string>
+    <string name="logistica_ejecutar_validacion">Ejecutar validación</string>
+    <string name="logistica_revalidar">Revalidar despacho</string>
+    <string name="logistica_pendiente_validacion">Pendiente de validación</string>
+    <string name="logistica_validado">Validado · Sin discrepancias</string>
+    <string name="logistica_resultado_discrepancias">Con discrepancias · Conformidad bloqueada</string>
+    <string name="logistica_validacion_detalle">Validación: %1$s\nFecha y hora: %2$s\nResponsable: %3$s</string>
+    <string name="logistica_validacion_ayuda">La validación registra la comparación de cada producto y cantidad contra la orden de compra.</string>
+    <string name="logistica_error_pedido_vacio">El despacho debe tener productos solicitados y paquetes asociados.</string>
 </resources>

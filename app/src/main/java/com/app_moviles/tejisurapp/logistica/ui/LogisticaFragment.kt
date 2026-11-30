@@ -31,7 +31,17 @@ class LogisticaFragment : Fragment(R.layout.fragment_logistica) {
         binding.navPaquetes.setOnClickListener { viewModel.navegar(PantallaLogistica.PAQUETES) }
         binding.navConformidad.isVisible = false
         binding.btnVolverLogistica.setOnClickListener { viewModel.navegar(PantallaLogistica.PEDIDO) }
-        binding.btnAccionLogistica.setOnClickListener { confirmarPaquetes() }
+        binding.btnAccionLogistica.setOnClickListener {
+            when (viewModel.pantalla) {
+                PantallaLogistica.PAQUETES -> confirmarPaquetes()
+                PantallaLogistica.PEDIDO -> viewModel.navegar(PantallaLogistica.VALIDACION)
+                PantallaLogistica.VALIDACION -> {
+                    val resultado = viewModel.validarDespacho()
+                    if (resultado.error != null) mostrarError(resultado)
+                }
+                else -> Unit
+            }
+        }
         viewModel.estado.observe(viewLifecycleOwner) { estado ->
             renderizar(binding, estado)
         }
@@ -40,7 +50,12 @@ class LogisticaFragment : Fragment(R.layout.fragment_logistica) {
     private fun renderizar(binding: FragmentLogisticaBinding, estado: EstadoLogistica?) = with(binding) {
         listaDetalleLogistica.removeAllViews()
         val esPaquetes = viewModel.pantalla == PantallaLogistica.PAQUETES
-        tvTituloLogistica.setText(if (esPaquetes) R.string.logistica_paquetes else R.string.logistica_pedido)
+        val esValidacion = viewModel.pantalla == PantallaLogistica.VALIDACION
+        tvTituloLogistica.setText(when {
+            esPaquetes -> R.string.logistica_paquetes
+            esValidacion -> R.string.logistica_validacion
+            else -> R.string.logistica_pedido
+        })
         tvEtiquetaOrden.setText(if (esPaquetes) R.string.logistica_orden_trabajo else R.string.logistica_orden_compra)
         tvOrigenLogistica.text = getString(R.string.logistica_origen_perfil, viewModel.perfil.nombre, viewModel.perfil.rol)
         val seleccionado = if (esPaquetes) viewModel.ordenTrabajo else viewModel.ordenCompra
@@ -52,10 +67,14 @@ class LogisticaFragment : Fragment(R.layout.fragment_logistica) {
         listOf(navPedido, navPaquetes).forEach {
             it.setTextColor(color(if (it.isSelected) R.color.tejisur_primary else R.color.tejisur_text_secondary))
         }
-        btnAccionLogistica.isVisible = esPaquetes && seleccionado != null
-        btnAccionLogistica.isEnabled = viewModel.seleccion.isNotEmpty() && estado != null
-        btnAccionLogistica.text = getString(R.string.logistica_confirmar_cantidad, viewModel.seleccion.size)
-        btnVolverLogistica.isVisible = false
+        btnAccionLogistica.isVisible = seleccionado != null
+        btnAccionLogistica.isEnabled = estado != null && if (esPaquetes) viewModel.seleccion.isNotEmpty() else true
+        btnAccionLogistica.text = when {
+            esPaquetes -> getString(R.string.logistica_confirmar_cantidad, viewModel.seleccion.size)
+            esValidacion -> getString(R.string.logistica_ejecutar_validacion)
+            else -> getString(R.string.logistica_validar_despacho)
+        }
+        btnVolverLogistica.isVisible = esValidacion
         tvContextoLogistica.text = ""
         tvAyudaLogistica.text = ""
         tvEstadoLogistica.setText(if (esPaquetes) R.string.logistica_seleccionar_ot else R.string.logistica_seleccionar_oc)
@@ -65,7 +84,10 @@ class LogisticaFragment : Fragment(R.layout.fragment_logistica) {
             spinnerOrdenLogistica.isEnabled = false
         } else if (seleccionado != null) {
             if (esPaquetes) mostrarPaquetes(binding, estado)
-            else estado.despachos.find { it.ordenCompra == seleccionado }?.let { mostrarPedido(binding, it) }
+            else estado.despachos.find { it.ordenCompra == seleccionado }?.let {
+                mostrarPedido(binding, it)
+                if (esValidacion) mostrarValidacion(binding, estado, it)
+            }
         }
     }
 
@@ -151,6 +173,24 @@ class LogisticaFragment : Fragment(R.layout.fragment_logistica) {
             .show()
     }
 
+    private fun mostrarValidacion(binding: FragmentLogisticaBinding, estado: EstadoLogistica, despacho: Despacho) {
+        val pendientes = AnalisisDespacho.paquetesPendientes(estado, despacho)
+        val validacion = despacho.validacion
+        binding.btnAccionLogistica.isEnabled = pendientes.isEmpty() && despacho.conformidad == null
+        binding.tvEstadoLogistica.text = when {
+            despacho.conformidad != null -> getString(R.string.logistica_ya_conforme)
+            pendientes.isNotEmpty() -> getString(R.string.logistica_error_paquetes) + "\n" + pendientes.joinToString()
+            validacion == null -> getString(R.string.logistica_pendiente_validacion)
+            validacion.huella != AnalisisDespacho.huella(estado, despacho) -> getString(R.string.logistica_error_desactualizada)
+            validacion.correcta -> getString(R.string.logistica_validado)
+            else -> getString(R.string.logistica_resultado_discrepancias)
+        }
+        binding.tvAyudaLogistica.text = validacion?.let {
+            getString(R.string.logistica_validacion_detalle, it.id, fecha(it.fechaHora), it.responsable.nombre)
+        } ?: getString(R.string.logistica_validacion_ayuda)
+        if (validacion != null) binding.btnAccionLogistica.setText(R.string.logistica_revalidar)
+    }
+
     private fun mostrarError(resultado: CambioLogistica) {
         val mensaje = when (resultado.error) {
             ErrorLogistica.SIN_SELECCION -> R.string.logistica_error_seleccion
@@ -160,6 +200,7 @@ class LogisticaFragment : Fragment(R.layout.fragment_logistica) {
             ErrorLogistica.CON_DISCREPANCIAS -> R.string.logistica_error_discrepancias
             ErrorLogistica.VALIDACION_DESACTUALIZADA -> R.string.logistica_error_desactualizada
             ErrorLogistica.YA_CONFORME -> R.string.logistica_ya_conforme
+            ErrorLogistica.PEDIDO_VACIO -> R.string.logistica_error_pedido_vacio
             else -> R.string.logistica_error_guardado
         }
         AlertDialog.Builder(requireContext()).setTitle(R.string.modulo_logistica)
