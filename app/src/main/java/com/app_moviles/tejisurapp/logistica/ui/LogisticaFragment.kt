@@ -283,4 +283,3 @@ class LogisticaFragment : Fragment(R.layout.fragment_logistica) {
     private fun fecha(valor: LocalDateTime): String = valor.format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT))
     private fun color(recurso: Int): Int = ContextCompat.getColor(requireContext(), recurso)
 }
-
