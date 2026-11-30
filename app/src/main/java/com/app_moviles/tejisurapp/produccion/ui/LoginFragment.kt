@@ -91,6 +91,8 @@ class LoginFragment : Fragment() {
                 // Lectura directa de campos sin crear clases nuevas
                 val nombre = snapshot.child("nombre").getValue(String::class.java) ?: ""
                 val rol = snapshot.child("rol").getValue(String::class.java) ?: "OPERARIO"
+                requireContext().getSharedPreferences("perfil_$uid", 0).edit()
+                    .putString("nombre", nombre).putString("rol", rol).apply()
 
                 Toast.makeText(
                     requireContext(),
@@ -100,6 +102,9 @@ class LoginFragment : Fragment() {
 
                 // Redirección por roles
                 when (rol) {
+                    "LOGISTICA", "JEFA_LOGISTICA", "OPERARIA_LIDER", "FINANZAS" -> {
+                        (activity as? MainActivity)?.mostrarSeccion(MainActivity.Seccion.LOGISTICA)
+                    }
                     "ADMIN", "SUPERVISOR" -> {
                         (activity as? MainActivity)?.mostrarSeccion(MainActivity.Seccion.CONSULTA)
                     }
