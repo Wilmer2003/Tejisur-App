@@ -10,6 +10,7 @@ import com.app_moviles.tejisurapp.logistica.model.ErrorLogistica
 import com.app_moviles.tejisurapp.logistica.model.EstadoLogistica
 import com.app_moviles.tejisurapp.logistica.model.GestionPaquetes
 import com.app_moviles.tejisurapp.logistica.model.GestionValidacion
+import com.app_moviles.tejisurapp.logistica.model.GestionConformidad
 import com.app_moviles.tejisurapp.logistica.model.PerfilLogistica
 import com.google.firebase.auth.FirebaseAuth
 import java.time.LocalDateTime
@@ -76,11 +77,11 @@ class LogisticaViewModel(application: Application) : AndroidViewModel(applicatio
 
     private fun guardar(cambio: CambioLogistica): CambioLogistica {
         val nuevo = cambio.estado ?: return cambio
-        return runCatching {
-            almacen.guardar(nuevo)
-            _estado.value = nuevo
-            cambio
-        }.getOrElse { CambioLogistica(error = ErrorLogistica.GUARDADO_FALLIDO) }
+        if (runCatching { almacen.guardar(nuevo) }.isFailure) {
+            return CambioLogistica(error = ErrorLogistica.GUARDADO_FALLIDO)
+        }
+        _estado.value = nuevo
+        return cambio
     }
 
     fun validarDespacho(): CambioLogistica {
@@ -88,6 +89,11 @@ class LogisticaViewModel(application: Application) : AndroidViewModel(applicatio
         val despacho = actual.despachos.find { it.ordenCompra == ordenCompra }
             ?: return CambioLogistica(error = ErrorLogistica.NO_ENCONTRADO)
         return guardar(GestionValidacion.validar(actual, despacho.id, perfil, LocalDateTime.now()))
+    }
+
+    fun emitirConformidad(despachoId: String): CambioLogistica {
+        val actual = _estado.value ?: return CambioLogistica(error = ErrorLogistica.GUARDADO_FALLIDO)
+        return guardar(GestionConformidad.emitir(actual, despachoId, perfil, LocalDateTime.now()))
     }
 
     private fun notificar() {

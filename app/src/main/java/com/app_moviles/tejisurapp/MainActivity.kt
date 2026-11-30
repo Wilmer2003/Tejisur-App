@@ -89,6 +89,12 @@ class MainActivity : AppCompatActivity() {
         binding.llNavegacion.visibility = if (esLogin || seccionActual == Seccion.LOGISTICA) View.GONE else View.VISIBLE
         binding.navPlanta.isSelected = !esLogin && seccionActual != Seccion.LOGISTICA
         binding.navLogistica.isSelected = seccionActual == Seccion.LOGISTICA
+        listOf(binding.navPlanta, binding.navLogistica).forEach { pestaña ->
+            pestaña.setBackgroundColor(ContextCompat.getColor(this,
+                if (pestaña.isSelected) R.color.tejisur_primary else R.color.tejisur_surface))
+            pestaña.setTextColor(ContextCompat.getColor(this,
+                if (pestaña.isSelected) R.color.white else R.color.tejisur_primary))
+        }
     }
 
     private fun crearFragment(seccion: Seccion): Fragment = when (seccion) {

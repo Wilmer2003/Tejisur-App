@@ -51,4 +51,18 @@
     <string name="logistica_validacion_detalle">Validación: %1$s\nFecha y hora: %2$s\nResponsable: %3$s</string>
     <string name="logistica_validacion_ayuda">La validación registra la comparación de cada producto y cantidad contra la orden de compra.</string>
     <string name="logistica_error_pedido_vacio">El despacho debe tener productos solicitados y paquetes asociados.</string>
+    <string name="logistica_avisos">Avisos internos a Finanzas</string>
+    <string name="logistica_ir_conformidad">Ir a conformidad</string>
+    <string name="logistica_ir_validacion">Ir a validación</string>
+    <string name="logistica_emitir_conformidad">Emitir conformidad</string>
+    <string name="logistica_confirmar_conformidad">¿Emitir conformidad del despacho?</string>
+    <string name="logistica_confirmar_conformidad_detalle">%1$s · %2$s\n\nEl despacho quedará apto para continuar facturación. Se registrarán fecha, hora, responsable y un aviso interno a Finanzas.</string>
+    <string name="logistica_despacho_conforme">Despacho conforme</string>
+    <string name="logistica_conformidad_bloqueada">Pendiente · Conformidad bloqueada</string>
+    <string name="logistica_apto_conformidad">Validación correcta · Sin discrepancias pendientes</string>
+    <string name="logistica_conformidad_ayuda">Puede emitir la conformidad para que el pedido continúe con la facturación.</string>
+    <string name="logistica_conformidad_detalle">Fecha y hora: %1$s\nResponsable: %2$s (%3$s)\nValidación vinculada: %4$s</string>
+    <string name="logistica_aviso_registrado">Aviso interno a Finanzas registrado. Pedido apto para continuar facturación.</string>
+    <string name="logistica_sin_avisos">Aún no hay despachos conformes en este dispositivo para este usuario.</string>
+    <string name="logistica_aviso_detalle">%1$s · %2$s\n%3$s\nDespacho conforme, apto para continuar facturación.</string>
 </resources>
