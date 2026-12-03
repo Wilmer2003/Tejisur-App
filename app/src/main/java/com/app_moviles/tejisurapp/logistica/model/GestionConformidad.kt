@@ -9,7 +9,7 @@ object GestionConformidad {
         if (despacho.esperadas.isEmpty() || despacho.paquetes.isEmpty()) return ErrorLogistica.PEDIDO_VACIO
         if (AnalisisDespacho.paquetesPendientes(estado, despacho).isNotEmpty()) return ErrorLogistica.PAQUETES_PENDIENTES
         if (validacion.huella != AnalisisDespacho.huella(estado, despacho)) return ErrorLogistica.VALIDACION_DESACTUALIZADA
-        if (!validacion.correcta || AnalisisDespacho.comparar(despacho).any { it.diferencia != 0L }) {
+        if (despacho.devolucionPendiente != null || !validacion.correcta || AnalisisDespacho.comparar(despacho).any { it.diferencia != 0L }) {
             return ErrorLogistica.CON_DISCREPANCIAS
         }
         return null

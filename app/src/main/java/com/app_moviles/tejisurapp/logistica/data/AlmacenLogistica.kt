@@ -14,7 +14,8 @@ class AlmacenLogistica(contexto: Context, usuarioId: String) {
     fun cargar(): EstadoLogistica {
         val texto = preferencias.getString("estado", null) ?: return DatosDemoLogistica.inicial()
         val json = JSONObject(texto)
-        require(json.getInt("version") == 1) { "Versión de logística no reconocida" }
+        val version = json.getInt("version")
+        require(version in 1..2) { "Versión de logística no reconocida" }
         val paquetes = json.getJSONArray("paquetes").objetos().map { p ->
             Paquete(p.getString("id"), p.getString("ot"), p.getString("sku"), p.getString("producto"),
                 p.getInt("terminadas"), p.getInt("pendientes"), p.getInt("reproceso"),
@@ -30,9 +31,18 @@ class AlmacenLogistica(contexto: Context, usuarioId: String) {
             val conformidad = d.optJSONObject("conformidad")?.let {
                 ConformidadDespacho(it.getString("id"), it.fecha(), it.getJSONObject("perfil").perfil(), it.getString("validacionId"))
             }
+            val devoluciones = d.optJSONArray("devoluciones")?.objetos()?.map { devolucion ->
+                DevolucionPreparacion(devolucion.fecha(), devolucion.getJSONObject("perfil").perfil(),
+                    devolucion.getString("validacionId"), devolucion.getJSONArray("diferencias").diferencias(),
+                    devolucion.getBoolean("resuelta"))
+            } ?: if (validacion != null && !validacion.correcta && conformidad == null) {
+                // Los datos del Sprint anterior se conservan y adquieren su devolución pendiente.
+                listOf(DevolucionPreparacion(validacion.fechaHora, validacion.responsable, validacion.id,
+                    validacion.diferencias.filter { it.diferencia != 0L }))
+            } else emptyList()
             Despacho(d.getString("id"), d.getString("oc"), d.getString("ot"),
                 d.getJSONArray("esperadas").lineas(), d.getJSONArray("preparadas").lineas(),
-                d.getJSONArray("paquetes").let { ids -> List(ids.length()) { ids.getString(it) } }, validacion, conformidad)
+                d.getJSONArray("paquetes").let { ids -> List(ids.length()) { ids.getString(it) } }, validacion, conformidad, devoluciones)
         }
         val avisos = json.getJSONArray("avisos").objetos().map {
             AvisoFinanzas(it.getString("id"), it.getString("despachoId"), it.getString("oc"), it.getString("conformidadId"), it.fecha())
@@ -58,13 +68,17 @@ class AlmacenLogistica(contexto: Context, usuarioId: String) {
                         }))
                 }).put("conformidad", d.conformidad?.let {
                     auditoria(it.fechaHora, it.responsable).put("id", it.id).put("validacionId", it.validacionId)
-                })
+                }).put("devoluciones", JSONArray(d.devoluciones.map { devolucion ->
+                    auditoria(devolucion.fechaHora, devolucion.responsable)
+                        .put("validacionId", devolucion.validacionId).put("resuelta", devolucion.resuelta)
+                        .put("diferencias", JSONArray(devolucion.diferencias.map(::diferenciaJson)))
+                }))
         }
         val avisos = estado.avisos.map {
             JSONObject().put("id", it.id).put("despachoId", it.despachoId).put("oc", it.ordenCompra)
                 .put("conformidadId", it.conformidadId).put("fechaHora", it.fechaHora.toString())
         }
-        val documento = JSONObject().put("version", 1).put("paquetes", JSONArray(paquetes))
+        val documento = JSONObject().put("version", 2).put("paquetes", JSONArray(paquetes))
             .put("despachos", JSONArray(despachos)).put("avisos", JSONArray(avisos))
         if (!preferencias.edit().putString("estado", documento.toString()).commit()) {
             throw IOException("No se pudo guardar el estado de logística")
@@ -75,6 +89,12 @@ class AlmacenLogistica(contexto: Context, usuarioId: String) {
     private fun JSONObject.fecha() = LocalDateTime.parse(getString("fechaHora"))
     private fun JSONObject.perfil() = PerfilLogistica(getString("nombre"), getString("rol"))
     private fun JSONArray.lineas() = objetos().map { LineaPedido(it.getString("sku"), it.getString("producto"), it.getInt("cantidad")) }
+    private fun JSONArray.diferencias() = objetos().map {
+        DiferenciaProducto(it.getString("sku"), it.getString("producto"), it.getLong("esperadas"), it.getLong("preparadas"))
+    }
+    private fun diferenciaJson(diferencia: DiferenciaProducto) = JSONObject()
+        .put("sku", diferencia.sku).put("producto", diferencia.producto)
+        .put("esperadas", diferencia.esperadas).put("preparadas", diferencia.preparadas)
     private fun lineaJson(linea: LineaPedido) = JSONObject().put("sku", linea.sku).put("producto", linea.producto).put("cantidad", linea.cantidad)
     private fun auditoria(fecha: LocalDateTime, perfil: PerfilLogistica) = JSONObject()
         .put("fechaHora", fecha.toString())

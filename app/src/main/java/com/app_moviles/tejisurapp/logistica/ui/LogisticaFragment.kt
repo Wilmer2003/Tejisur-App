@@ -21,6 +21,7 @@ import com.app_moviles.tejisurapp.logistica.model.Despacho
 import com.app_moviles.tejisurapp.logistica.model.ErrorLogistica
 import com.app_moviles.tejisurapp.logistica.model.EstadoLogistica
 import com.app_moviles.tejisurapp.logistica.model.GestionConformidad
+import com.google.android.material.button.MaterialButton
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -34,6 +35,7 @@ class LogisticaFragment : Fragment(R.layout.fragment_logistica) {
         binding.navPaquetes.setOnClickListener { viewModel.navegar(PantallaLogistica.PAQUETES) }
         binding.navConformidad.setOnClickListener { viewModel.navegar(PantallaLogistica.CONFORMIDAD) }
         binding.btnAvisosLogistica.setOnClickListener { mostrarAvisos() }
+        binding.btnDevolucionLogistica.setOnClickListener { viewModel.navegar(PantallaLogistica.DEVOLUCION) }
         binding.btnVolverLogistica.setOnClickListener { viewModel.navegar(PantallaLogistica.PEDIDO) }
         binding.btnAccionLogistica.setOnClickListener {
             when (viewModel.pantalla) {
@@ -50,20 +52,34 @@ class LogisticaFragment : Fragment(R.layout.fragment_logistica) {
                     }
                 }
                 PantallaLogistica.CONFORMIDAD -> confirmarConformidad()
+                PantallaLogistica.DEVOLUCION -> Unit
             }
         }
+        var pantallaAnterior = if (savedInstanceState != null) viewModel.pantalla else null
+        var ordenAnterior = if (savedInstanceState != null) ordenVisible() else null
         viewModel.estado.observe(viewLifecycleOwner) { estado ->
             renderizar(binding, estado)
+            val ordenActual = ordenVisible()
+            if (pantallaAnterior != viewModel.pantalla || ordenAnterior != ordenActual) {
+                binding.scrollLogistica.post { binding.scrollLogistica.fullScroll(View.FOCUS_UP) }
+            }
+            pantallaAnterior = viewModel.pantalla
+            ordenAnterior = ordenActual
         }
     }
+
+    private fun ordenVisible(): String? = if (viewModel.pantalla == PantallaLogistica.PAQUETES)
+        viewModel.ordenTrabajo else viewModel.ordenCompra
 
     private fun renderizar(binding: FragmentLogisticaBinding, estado: EstadoLogistica?) = with(binding) {
         listaDetalleLogistica.removeAllViews()
         val esPaquetes = viewModel.pantalla == PantallaLogistica.PAQUETES
         val esValidacion = viewModel.pantalla == PantallaLogistica.VALIDACION
         val esConformidad = viewModel.pantalla == PantallaLogistica.CONFORMIDAD
+        val esDevolucion = viewModel.pantalla == PantallaLogistica.DEVOLUCION
         tvTituloLogistica.setText(when {
             esPaquetes -> R.string.logistica_paquetes
+            esDevolucion -> R.string.logistica_devolucion_titulo
             esValidacion -> R.string.logistica_validacion
             esConformidad -> R.string.logistica_conformidad
             else -> R.string.logistica_pedido
@@ -82,7 +98,7 @@ class LogisticaFragment : Fragment(R.layout.fragment_logistica) {
             it.setTextColor(tinte)
             TextViewCompat.setCompoundDrawableTintList(it, ColorStateList.valueOf(tinte))
         }
-        btnAccionLogistica.isVisible = seleccionado != null
+        btnAccionLogistica.isVisible = seleccionado != null && !esDevolucion
         btnAccionLogistica.isEnabled = estado != null && if (esPaquetes) viewModel.seleccion.isNotEmpty() else true
         btnAccionLogistica.text = when {
             esPaquetes -> getString(R.string.logistica_confirmar_cantidad, viewModel.seleccion.size)
@@ -94,6 +110,7 @@ class LogisticaFragment : Fragment(R.layout.fragment_logistica) {
         btnVolverLogistica.setText(R.string.logistica_volver_pedido)
         btnVolverLogistica.setOnClickListener { viewModel.navegar(PantallaLogistica.PEDIDO) }
         btnAvisosLogistica.isVisible = esConformidad
+        btnDevolucionLogistica.isVisible = false
         tvContextoLogistica.text = ""
         tvAyudaLogistica.text = ""
         tvEstadoLogistica.setText(if (esPaquetes) R.string.logistica_seleccionar_ot else R.string.logistica_seleccionar_oc)
@@ -104,9 +121,11 @@ class LogisticaFragment : Fragment(R.layout.fragment_logistica) {
         } else if (seleccionado != null) {
             if (esPaquetes) mostrarPaquetes(binding, estado)
             else estado.despachos.find { it.ordenCompra == seleccionado }?.let {
-                mostrarPedido(binding, it)
+                mostrarPedido(binding, estado, it)
                 if (esValidacion) mostrarValidacion(binding, estado, it)
                 if (esConformidad) mostrarConformidad(binding, estado, it)
+                btnDevolucionLogistica.isVisible = it.devolucionPendiente != null && !esDevolucion
+                if (esDevolucion) mostrarDevolucion(binding, it)
             }
         }
         btnAccionLogistica.alpha = if (btnAccionLogistica.isEnabled) 1f else 0.5f
@@ -139,6 +158,19 @@ class LogisticaFragment : Fragment(R.layout.fragment_logistica) {
         binding.tvContextoLogistica.text = viewModel.ordenTrabajo
         binding.tvEstadoLogistica.text = getString(R.string.logistica_paquetes_resumen, paquetes.count { it.listo }, paquetes.size)
         binding.tvAyudaLogistica.setText(R.string.logistica_paquetes_ayuda)
+        val devueltos = estado.despachos.filter {
+            it.ordenTrabajo == viewModel.ordenTrabajo && it.devolucionPendiente != null
+        }
+        if (devueltos.isNotEmpty()) {
+            binding.tvAyudaLogistica.setText(R.string.logistica_paquetes_devolucion_ayuda)
+            devueltos.forEach { despacho ->
+                val aviso = MaterialButton(requireContext()).apply {
+                    text = getString(R.string.logistica_devolucion_paquetes, despacho.id)
+                    setOnClickListener { viewModel.abrirDevolucion(despacho.id) }
+                }
+                binding.listaDetalleLogistica.addView(aviso)
+            }
+        }
         paquetes.forEach { paquete ->
             val fila = ItemPaqueteLogisticaBinding.inflate(layoutInflater, binding.listaDetalleLogistica, false)
             fila.checkPaquete.text = getString(R.string.logistica_producto, paquete.id, paquete.producto)
@@ -157,12 +189,22 @@ class LogisticaFragment : Fragment(R.layout.fragment_logistica) {
         }
     }
 
-    private fun mostrarPedido(binding: FragmentLogisticaBinding, despacho: Despacho) {
+    private fun mostrarPedido(binding: FragmentLogisticaBinding, estado: EstadoLogistica, despacho: Despacho) {
         binding.tvContextoLogistica.text = getString(R.string.logistica_contexto, despacho.id, despacho.ordenCompra, despacho.ordenTrabajo)
         val comparacion = AnalisisDespacho.comparar(despacho)
         binding.tvEstadoLogistica.setText(if (comparacion.all { it.diferencia == 0L })
             R.string.logistica_sin_diferencias else R.string.logistica_con_diferencias)
         binding.tvAyudaLogistica.setText(R.string.logistica_pedido_ayuda)
+        when {
+            despacho.conformidad != null -> binding.tvEstadoLogistica.setText(R.string.logistica_despacho_conforme)
+            despacho.devolucionPendiente != null -> {
+                binding.tvEstadoLogistica.setText(R.string.logistica_resultado_discrepancias)
+                binding.tvEstadoLogistica.setTextColor(color(R.color.tejisur_error))
+                binding.tvAyudaLogistica.setText(R.string.logistica_devolucion_ayuda)
+            }
+            despacho.validacion?.correcta == true && despacho.validacion.huella == AnalisisDespacho.huella(estado, despacho) ->
+                binding.tvEstadoLogistica.setText(R.string.logistica_validado)
+        }
         comparacion.forEach { diferencia ->
             val fila = ItemProductoDespachoBinding.inflate(layoutInflater, binding.listaDetalleLogistica, false)
             fila.tvProductoDespacho.text = getString(R.string.logistica_producto, diferencia.sku, diferencia.producto)
@@ -209,10 +251,30 @@ class LogisticaFragment : Fragment(R.layout.fragment_logistica) {
         binding.tvAyudaLogistica.text = validacion?.let {
             getString(R.string.logistica_validacion_detalle, it.id, fecha(it.fechaHora), it.responsable.nombre)
         } ?: getString(R.string.logistica_validacion_ayuda)
+        if (despacho.devolucionPendiente != null) {
+            binding.tvAyudaLogistica.text = getString(R.string.logistica_ayuda_con_bloques,
+                binding.tvAyudaLogistica.text, getString(R.string.logistica_devolucion_ayuda))
+        }
         if (validacion != null) binding.btnAccionLogistica.setText(R.string.logistica_revalidar)
         if (despacho.conformidad == null && GestionConformidad.bloqueo(estado, despacho) == null) {
             binding.btnAccionLogistica.setText(R.string.logistica_ir_conformidad)
         }
+    }
+
+    private fun mostrarDevolucion(binding: FragmentLogisticaBinding, despacho: Despacho) {
+        binding.btnVolverLogistica.isVisible = true
+        val devolucion = despacho.devolucionPendiente
+        if (devolucion == null) {
+            binding.tvEstadoLogistica.setText(R.string.logistica_devolucion_sin_pendientes)
+            return
+        }
+        binding.tvEstadoLogistica.setText(R.string.logistica_resultado_discrepancias)
+        binding.tvEstadoLogistica.setTextColor(color(R.color.tejisur_error))
+        binding.tvAyudaLogistica.text = getString(R.string.logistica_devolucion_detalle,
+            despacho.ordenTrabajo, fecha(devolucion.fechaHora), devolucion.responsable.nombre,
+            devolucion.responsable.rol, devolucion.validacionId)
+        binding.btnVolverLogistica.setText(R.string.logistica_ir_paquetes_orden)
+        binding.btnVolverLogistica.setOnClickListener { viewModel.verPaquetesDevolucion() }
     }
 
     private fun mostrarConformidad(binding: FragmentLogisticaBinding, estado: EstadoLogistica, despacho: Despacho) {
