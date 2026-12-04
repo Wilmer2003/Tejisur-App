@@ -57,6 +57,17 @@ data class ConformidadDespacho(
     val validacionId: String
 )
 
+/** La devolución conserva las discrepancias que debe corregir Preparación. */
+data class DevolucionPreparacion(
+    val fechaHora: LocalDateTime,
+    val responsable: PerfilLogistica,
+    val validacionId: String,
+    val diferencias: List<DiferenciaProducto>,
+    val resuelta: Boolean = false
+)
+
+enum class EstadoDespacho { PENDIENTE_VALIDACION, CON_DISCREPANCIAS, VALIDADO, CONFORME }
+
 data class Despacho(
     val id: String,
     val ordenCompra: String,
@@ -65,8 +76,17 @@ data class Despacho(
     val preparadas: List<LineaPedido>,
     val paquetes: List<String>,
     val validacion: ValidacionDespacho? = null,
-    val conformidad: ConformidadDespacho? = null
-)
+    val conformidad: ConformidadDespacho? = null,
+    val devoluciones: List<DevolucionPreparacion> = emptyList()
+) {
+    val devolucionPendiente: DevolucionPreparacion? get() = devoluciones.lastOrNull { !it.resuelta }
+    val estado: EstadoDespacho get() = when {
+        conformidad != null -> EstadoDespacho.CONFORME
+        devolucionPendiente != null || validacion?.correcta == false -> EstadoDespacho.CON_DISCREPANCIAS
+        validacion?.correcta == true -> EstadoDespacho.VALIDADO
+        else -> EstadoDespacho.PENDIENTE_VALIDACION
+    }
+}
 
 data class AvisoFinanzas(
     val id: String,

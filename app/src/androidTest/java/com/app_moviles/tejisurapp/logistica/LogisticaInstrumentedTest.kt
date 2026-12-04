@@ -23,6 +23,8 @@ import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.not
 import org.hamcrest.Matchers.startsWith
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.json.JSONObject
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
@@ -61,7 +63,7 @@ class LogisticaInstrumentedTest {
             escenario.recreate()
             paquete("PAQ-006").check(matches(not(isEnabled())))
             paquete("PAQ-007").check(matches(not(isEnabled())))
-            evidencia("hu17-parcial")
+            evidencia("hu15-parcial")
         }
     }
 
@@ -72,7 +74,7 @@ class LogisticaInstrumentedTest {
             paquete("PAQ-001").perform(scrollTo(), click())
             paquete("PAQ-002").perform(scrollTo(), click())
             onView(withId(R.id.btnAccionLogistica)).perform(scrollTo(), click())
-            evidencia("hu17-confirmacion")
+            evidencia("hu15-confirmacion")
             onView(withId(android.R.id.button1)).perform(click())
             onView(withId(R.id.navPedido)).perform(click())
             seleccionarOrden("OC-2026-001")
@@ -81,7 +83,7 @@ class LogisticaInstrumentedTest {
             onView(withId(R.id.tvEstadoLogistica)).check(matches(withText(R.string.logistica_pendiente_validacion)))
             onView(withId(R.id.btnAccionLogistica)).perform(scrollTo(), click())
             onView(withId(R.id.tvEstadoLogistica)).check(matches(withText(R.string.logistica_validado)))
-            evidencia("hu10-validado")
+            evidencia("hu09-validado")
             onView(withId(R.id.btnAccionLogistica)).perform(scrollTo(), click())
             onView(withId(R.id.btnAccionLogistica)).perform(scrollTo(), click())
             onView(withId(android.R.id.button2)).perform(click())
@@ -90,7 +92,7 @@ class LogisticaInstrumentedTest {
             onView(withId(android.R.id.button1)).perform(click())
             onView(withId(R.id.tvEstadoLogistica)).check(matches(withText(R.string.logistica_despacho_conforme)))
             onView(withId(R.id.btnAccionLogistica)).check(matches(not(isEnabled())))
-            evidencia("hu11-conforme")
+            evidencia("hu09-conforme")
             onView(withId(R.id.btnAvisosLogistica)).perform(scrollTo(), click())
             onView(withText(R.string.logistica_avisos)).check(matches(isDisplayed()))
         }
@@ -107,9 +109,56 @@ class LogisticaInstrumentedTest {
             onView(withId(R.id.tvEstadoLogistica)).check(matches(withText(R.string.logistica_resultado_discrepancias)))
             onView(withId(R.id.navConformidad)).perform(click())
             onView(withId(R.id.btnAccionLogistica)).check(matches(not(isEnabled())))
-            evidencia("hu11-bloqueada")
+            evidencia("hu09-bloqueada")
             onView(withId(R.id.btnAvisosLogistica)).perform(scrollTo(), click())
             onView(withText(R.string.logistica_sin_avisos)).check(matches(isDisplayed()))
+        }
+    }
+
+    @Test
+    fun devolucionSeVeEnPreparacionYConservaLasDiscrepanciasTrasRecrearLaPantalla() {
+        abrir().use { escenario ->
+            onView(withId(R.id.navPedido)).perform(click())
+            seleccionarOrden("OC-2026-002")
+            onView(withId(R.id.btnAccionLogistica)).perform(scrollTo(), click())
+            onView(withId(R.id.btnAccionLogistica)).perform(scrollTo(), click())
+            onView(withId(R.id.btnDevolucionLogistica)).perform(scrollTo(), click())
+            onView(withId(R.id.tvTituloLogistica)).check(matches(withText(R.string.logistica_devolucion_titulo)))
+            onView(withId(R.id.tvContextoLogistica)).check(matches(isDisplayed()))
+            escenario.recreate()
+            onView(withId(R.id.tvEstadoLogistica)).check(matches(withText(R.string.logistica_resultado_discrepancias)))
+            evidencia("hu09-devolucion")
+            onView(withId(R.id.btnVolverLogistica)).perform(scrollTo(), click())
+            onView(withId(R.id.spinnerOrdenLogistica)).check(matches(withTextInSpinner("OT-2026-002")))
+            onView(withText("Revisar devolución · DES-002")).perform(scrollTo(), click())
+            onView(withId(R.id.tvTituloLogistica)).check(matches(withText(R.string.logistica_devolucion_titulo)))
+        }
+    }
+
+    private fun withTextInSpinner(texto: String) = androidx.test.espresso.matcher.ViewMatchers.withSpinnerText(texto)
+
+    @Test
+    fun recuperaDevolucionesDelFormatoAnteriorSinPerderValidacionesNiAvisos() {
+        val contexto = InstrumentationRegistry.getInstrumentation().targetContext
+        val id = "prueba_${UUID.randomUUID()}"
+        val perfil = PerfilLogistica("Prueba", "LOGISTICA")
+        val fecha = LocalDateTime.of(2026, 12, 3, 10, 0)
+        val preferencias = contexto.getSharedPreferences("logistica_$id", 0)
+        try {
+            val devuelto = requireNotNull(GestionValidacion.validar(DatosDemoLogistica.inicial(), "DES-002", perfil, fecha).estado)
+            AlmacenLogistica(contexto, id).guardar(devuelto)
+            assertEquals(devuelto, AlmacenLogistica(contexto, id).cargar())
+            val documentoAnterior = JSONObject(checkNotNull(preferencias.getString("estado", null)))
+            documentoAnterior.put("version", 1)
+            val despachos = documentoAnterior.getJSONArray("despachos")
+            repeat(despachos.length()) { despachos.getJSONObject(it).remove("devoluciones") }
+            preferencias.edit().putString("estado", documentoAnterior.toString()).commit()
+            val migrado = AlmacenLogistica(contexto, id).cargar()
+            assertEquals(devuelto, migrado)
+            assertNotNull(migrado.despachos[1].devolucionPendiente)
+            assertEquals(devuelto.avisos, migrado.avisos)
+        } finally {
+            preferencias.edit().clear().commit()
         }
     }
 

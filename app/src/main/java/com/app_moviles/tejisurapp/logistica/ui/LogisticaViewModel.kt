@@ -15,7 +15,7 @@ import com.app_moviles.tejisurapp.logistica.model.PerfilLogistica
 import com.google.firebase.auth.FirebaseAuth
 import java.time.LocalDateTime
 
-enum class PantallaLogistica { PAQUETES, PEDIDO, VALIDACION, CONFORMIDAD }
+enum class PantallaLogistica { PAQUETES, PEDIDO, VALIDACION, CONFORMIDAD, DEVOLUCION }
 
 class LogisticaViewModel(application: Application) : AndroidViewModel(application) {
     private val usuario = FirebaseAuth.getInstance().currentUser
@@ -43,6 +43,19 @@ class LogisticaViewModel(application: Application) : AndroidViewModel(applicatio
     fun navegar(destino: PantallaLogistica) {
         pantalla = destino
         notificar()
+    }
+
+    fun abrirDevolucion(despachoId: String) {
+        val despacho = _estado.value?.despachos?.find { it.id == despachoId } ?: return
+        ordenCompra = despacho.ordenCompra
+        navegar(PantallaLogistica.DEVOLUCION)
+    }
+
+    fun verPaquetesDevolucion() {
+        val despacho = _estado.value?.despachos?.find { it.ordenCompra == ordenCompra } ?: return
+        ordenTrabajo = despacho.ordenTrabajo
+        seleccion = emptySet()
+        navegar(PantallaLogistica.PAQUETES)
     }
 
     fun seleccionarOrden(orden: String?) {

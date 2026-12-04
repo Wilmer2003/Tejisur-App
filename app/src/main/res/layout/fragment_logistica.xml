@@ -100,6 +100,17 @@
                 android:textColor="@color/white" />
 
             <Button
+                android:id="@+id/btnDevolucionLogistica"
+                style="?attr/borderlessButtonStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/logistica_ver_devolucion"
+                android:textAllCaps="false"
+                android:textColor="@color/tejisur_error"
+                android:visibility="gone" />
+
+            <Button
                 android:id="@+id/btnAvisosLogistica"
                 style="?attr/borderlessButtonStyle"
                 android:layout_width="match_parent"

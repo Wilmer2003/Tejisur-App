@@ -47,7 +47,7 @@
     <string name="logistica_revalidar">Revalidar despacho</string>
     <string name="logistica_pendiente_validacion">Pendiente de validación</string>
     <string name="logistica_validado">Validado · Sin discrepancias</string>
-    <string name="logistica_resultado_discrepancias">Con discrepancias · Conformidad bloqueada</string>
+    <string name="logistica_resultado_discrepancias">Con discrepancias · Devuelto a preparación</string>
     <string name="logistica_validacion_detalle">Validación: %1$s\nFecha y hora: %2$s\nResponsable: %3$s</string>
     <string name="logistica_validacion_ayuda">La validación registra la comparación de cada producto y cantidad contra la orden de compra.</string>
     <string name="logistica_error_pedido_vacio">El despacho debe tener productos solicitados y paquetes asociados.</string>
@@ -65,4 +65,13 @@
     <string name="logistica_aviso_registrado">Aviso interno a Finanzas registrado. Pedido apto para continuar facturación.</string>
     <string name="logistica_sin_avisos">Aún no hay despachos conformes en este dispositivo para este usuario.</string>
     <string name="logistica_aviso_detalle">%1$s · %2$s\n%3$s\nDespacho conforme, apto para continuar facturación.</string>
+    <string name="logistica_ver_devolucion">Ver devolución a preparación</string>
+    <string name="logistica_devolucion_titulo">Devolución a preparación</string>
+    <string name="logistica_devolucion_detalle">Destino: Preparación de %1$s\nFecha y hora: %2$s\nResponsable: %3$s (%4$s)\nValidación: %5$s\n\nDebe corregirse la preparación y ejecutarse una nueva validación. La conformidad está bloqueada y no se ha generado un aviso a Finanzas para esta devolución.</string>
+    <string name="logistica_devolucion_ayuda">La devolución queda registrada para Preparación. Revise los faltantes, sobrantes y productos no solicitados indicados.</string>
+    <string name="logistica_devolucion_sin_pendientes">Este despacho no tiene una devolución pendiente.</string>
+    <string name="logistica_devolucion_paquetes">Revisar devolución · %1$s</string>
+    <string name="logistica_ir_paquetes_orden">Ir a paquetes de esta orden</string>
+    <string name="logistica_paquetes_devolucion_ayuda">Hay despachos devueltos a preparación para esta orden. Revise las discrepancias antes de volver a validar.</string>
+    <string name="logistica_ayuda_con_bloques">%1$s\n\n%2$s</string>
 </resources>
