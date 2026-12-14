@@ -80,12 +80,27 @@ Sigue estos sencillos pasos para compilar y ejecutar la aplicación en tu entorn
 
 ## 🔑 Acceso a la app (Login)
 
-Para ingresar y explorar las funcionalidades de la aplicación, utiliza las siguientes credenciales de prueba registradas en **Firebase Authentication**:
+Las claves se entregan por privado. La cuenta original `operario01@gmail.com` tiene el rol Operario (`OPERARIO`) y conserva su configuración en **Firebase Authentication**.
 
-* **Usuario (correo):** `operario01@gmail.com`
-* **Contraseña:** `123456`
+Las cuatro cuentas demo se identifican por correo y rol.
 
-> **Nota importante:** Este usuario corresponde a una cuenta de prueba habilitada exclusivamente en Firebase Authentication para fines de desarrollo, pruebas y demostración.
+| Correo | Rol |
+|---|---|
+| `logistica.demo@example.com` | Logística (`LOGISTICA`) |
+| `operaciones.demo@example.com` | Operaciones (`OPERACIONES`) |
+| `finanzas.demo@example.com` | Finanzas (`FINANZAS`) |
+| `gerencia.demo@example.com` | Gerencia (`GERENCIA`) |
+
+### Prueba de acceso y cambio de cuenta
+
+1. Inicia sesión como **Operario**. Comprueba que puedes abrir **Consumo**, **Merma** y **Consulta de mermas**, y que las opciones de Calidad, Logística y Gestión están ocultas. Pulsa **Cerrar sesión**.
+2. Inicia sesión con el rol de **Logística**. En **Paquetes**, selecciona `OT-2026-001` y confirma `PAQ-001` y `PAQ-002`. Abre **Pedido**, selecciona `OC-2026-001`, valida el despacho y emite la conformidad. Usa una instalación de prueba donde esa orden aún admita una conformidad nueva.
+3. Pulsa **Cerrar sesión** e inicia sesión con el rol de **Finanzas** en el mismo dispositivo y en la misma instalación. En **Finanzas**, verifica que aparece `OC-2026-001` con la fecha de la conformidad que acabas de emitir. La conformidad se guarda en el dispositivo y permanece disponible al cambiar de cuenta.
+4. Cierra sesión e inicia sesión con **Operaciones** para comprobar que aparece **Resumen operativo**. Repite con **Gerencia** y comprueba que aparece su tablero de indicadores.
+
+**Prueba pendiente.** Confirmar los correos habilitados en Firebase y repetir los recorridos con las cuentas reales. En el emulador se verificaron el acceso del Operario y la visibilidad de la nueva conformidad en Finanzas tras cerrar sesión, con perfiles de prueba.
+
+En Windows, ejecuta `.\gradlew.bat testDebugUnitTest` para las pruebas unitarias y `.\gradlew.bat connectedDebugAndroidTest` para las instrumentadas. Usa un emulador de pruebas sin una sesión de Firebase activa, ya que la suite escribe datos locales de demostración.
 
 ---
 

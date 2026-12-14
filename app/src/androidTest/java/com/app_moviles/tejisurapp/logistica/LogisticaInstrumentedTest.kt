@@ -13,6 +13,8 @@ import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.isEnabled
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
+import androidx.test.espresso.matcher.ViewMatchers.Visibility
+import androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibility
 import com.app_moviles.tejisurapp.MainActivity
 import com.app_moviles.tejisurapp.R
 import com.app_moviles.tejisurapp.logistica.data.AlmacenLogistica
@@ -22,6 +24,7 @@ import org.hamcrest.Matchers.equalTo
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.not
 import org.hamcrest.Matchers.startsWith
+import org.hamcrest.Matchers.containsString
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.json.JSONObject
@@ -38,8 +41,8 @@ class LogisticaInstrumentedTest {
             onActivity { actividad ->
                 // El emulador de pruebas debe estar desconectado de cualquier cuenta real.
                 check(FirebaseAuth.getInstance().currentUser == null)
-                actividad.getSharedPreferences("logistica_local", 0).edit().clear().commit()
-                actividad.mostrarSeccion(MainActivity.Seccion.LOGISTICA)
+                AlmacenLogistica(actividad, AlmacenLogistica.DESPACHOS_DEL_DISPOSITIVO).guardar(DatosDemoLogistica.inicial())
+                actividad.iniciarSesion(PerfilLogistica("Logística de prueba", "LOGISTICA"))
             }
         }
     }
@@ -95,6 +98,36 @@ class LogisticaInstrumentedTest {
             evidencia("hu09-conforme")
             onView(withId(R.id.btnAvisosLogistica)).perform(scrollTo(), click())
             onView(withText(R.string.logistica_avisos)).check(matches(isDisplayed()))
+            onView(withId(android.R.id.button1)).perform(click())
+            onView(withId(R.id.btnCerrarSesion)).perform(click())
+        }
+        ActivityScenario.launch(MainActivity::class.java).use { escenario ->
+            onView(withId(R.id.btnIniciarSesion)).check(matches(isDisplayed()))
+            escenario.onActivity { actividad ->
+                actividad.iniciarSesion(PerfilLogistica("Finanzas de prueba", "FINANZAS"))
+            }
+            onView(withText(containsString("Orden de compra: OC-2026-001")))
+                .check(matches(isDisplayed()))
+            onView(withId(R.id.navLogistica)).check(matches(withEffectiveVisibility(Visibility.GONE)))
+        }
+    }
+
+    @Test
+    fun operarioSoloPuedeNavegarPorProduccion() {
+        ActivityScenario.launch(MainActivity::class.java).use { escenario ->
+            escenario.onActivity { actividad ->
+                actividad.iniciarSesion(PerfilLogistica("Operario de prueba", "OPERARIO"))
+                listOf(
+                    MainActivity.Seccion.INSPECCION, MainActivity.Seccion.DEFECTOS,
+                    MainActivity.Seccion.LOGISTICA, MainActivity.Seccion.OPERACIONES,
+                    MainActivity.Seccion.FINANZAS, MainActivity.Seccion.GERENCIA
+                ).forEach { actividad.mostrarSeccion(it) }
+            }
+            listOf(R.id.navInspeccion, R.id.navDefectos, R.id.navLogistica, R.id.navOperaciones)
+                .forEach { onView(withId(it)).check(matches(withEffectiveVisibility(Visibility.GONE))) }
+            listOf(R.id.navConsumo, R.id.navMerma, R.id.navConsulta)
+                .forEach { onView(withId(it)).check(matches(isDisplayed())) }
+            onView(withId(R.id.navPlanta)).check(matches(withText(R.string.modulo_produccion)))
         }
     }
 

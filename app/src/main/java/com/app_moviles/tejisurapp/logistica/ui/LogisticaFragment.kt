@@ -11,6 +11,7 @@ import androidx.core.view.isVisible
 import androidx.core.widget.TextViewCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import com.app_moviles.tejisurapp.MainActivity
 import com.app_moviles.tejisurapp.R
 import com.app_moviles.tejisurapp.databinding.FragmentLogisticaBinding
 import com.app_moviles.tejisurapp.databinding.ItemPaqueteLogisticaBinding
@@ -28,9 +29,14 @@ import java.time.format.FormatStyle
 
 class LogisticaFragment : Fragment(R.layout.fragment_logistica) {
     private val viewModel: LogisticaViewModel by activityViewModels()
+    private val perfil get() = (requireActivity() as MainActivity).perfilActual
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        if (perfil == null) return
         val binding = FragmentLogisticaBinding.bind(view)
+        val puedeValidar = (requireActivity() as MainActivity).rolActual?.puedeValidar == true
+        binding.navPedido.isVisible = puedeValidar
+        binding.navConformidad.isVisible = puedeValidar
         binding.navPedido.setOnClickListener { viewModel.navegar(PantallaLogistica.PEDIDO) }
         binding.navPaquetes.setOnClickListener { viewModel.navegar(PantallaLogistica.PAQUETES) }
         binding.navConformidad.setOnClickListener { viewModel.navegar(PantallaLogistica.CONFORMIDAD) }
@@ -47,7 +53,7 @@ class LogisticaFragment : Fragment(R.layout.fragment_logistica) {
                     if (estado != null && despacho != null && GestionConformidad.bloqueo(estado, despacho) == null) {
                         viewModel.navegar(PantallaLogistica.CONFORMIDAD)
                     } else {
-                        val resultado = viewModel.validarDespacho()
+                        val resultado = viewModel.validarDespacho(perfil)
                         if (resultado.error != null) mostrarError(resultado)
                     }
                 }
@@ -85,7 +91,7 @@ class LogisticaFragment : Fragment(R.layout.fragment_logistica) {
             else -> R.string.logistica_pedido
         })
         tvEtiquetaOrden.setText(if (esPaquetes) R.string.logistica_orden_trabajo else R.string.logistica_orden_compra)
-        tvOrigenLogistica.text = getString(R.string.logistica_origen_perfil, viewModel.perfil.nombre, viewModel.perfil.rol)
+        tvOrigenLogistica.text = getString(R.string.logistica_origen_perfil, perfil?.nombre.orEmpty(), perfil?.rol.orEmpty())
         val seleccionado = if (esPaquetes) viewModel.ordenTrabajo else viewModel.ordenCompra
         val opciones = if (esPaquetes) estado?.paquetes.orEmpty().map { it.ordenTrabajo }.distinct()
             else estado?.despachos.orEmpty().map { it.ordenCompra }
@@ -222,7 +228,7 @@ class LogisticaFragment : Fragment(R.layout.fragment_logistica) {
 
     private fun confirmarPaquetes() {
         val ids = viewModel.seleccion
-        val resultado = viewModel.confirmarPaquetes()
+        val resultado = viewModel.confirmarPaquetes(perfil)
         if (resultado.error != null) {
             mostrarError(resultado)
             return
@@ -309,7 +315,7 @@ class LogisticaFragment : Fragment(R.layout.fragment_logistica) {
             .setMessage(getString(R.string.logistica_confirmar_conformidad_detalle, despacho.id, despacho.ordenCompra))
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.logistica_emitir_conformidad) { _, _ ->
-                val resultado = viewModel.emitirConformidad(despacho.id)
+                val resultado = viewModel.emitirConformidad(despacho.id, perfil)
                 if (resultado.error != null) mostrarError(resultado)
             }.show()
     }
@@ -331,6 +337,7 @@ class LogisticaFragment : Fragment(R.layout.fragment_logistica) {
     }
 
     private fun recursoError(error: ErrorLogistica?): Int = when (error) {
+            ErrorLogistica.SIN_PERMISO -> R.string.sesion_sin_permiso
             ErrorLogistica.SIN_SELECCION -> R.string.logistica_error_seleccion
             ErrorLogistica.NO_ENCONTRADO -> R.string.logistica_error_no_encontrado
             ErrorLogistica.PAQUETES_PENDIENTES -> R.string.logistica_error_paquetes

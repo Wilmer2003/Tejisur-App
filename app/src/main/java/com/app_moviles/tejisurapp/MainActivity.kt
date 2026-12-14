@@ -1,5 +1,6 @@
 package com.app_moviles.tejisurapp
 
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
@@ -9,6 +10,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.isVisible
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.TextViewCompat
 import androidx.fragment.app.Fragment
@@ -29,6 +31,9 @@ import com.app_moviles.tejisurapp.produccion.ui.ProduccionViewModel
 import com.app_moviles.tejisurapp.produccion.ui.RegistroConsumo
 import com.app_moviles.tejisurapp.produccion.ui.RegistroMermaFragment
 
+import com.app_moviles.tejisurapp.logistica.model.PerfilLogistica
+import com.google.firebase.auth.FirebaseAuth
+
 class MainActivity : AppCompatActivity() {
 
     // PASO 01: Declaro mi variable con el tipo de control
@@ -39,7 +44,17 @@ class MainActivity : AppCompatActivity() {
     private val viewModel: ProduccionViewModel by viewModels()
     private val calidadViewModel: CalidadViewModel by viewModels()
 
+    private val sesion: SesionTejisur by viewModels()
+    internal val perfilActual get() = sesion.perfil
+    internal val rolActual get() = sesion.rol
     private var seccionActual = Seccion.LOGIN
+    private val planta = setOf(Seccion.CONSUMO, Seccion.MERMA, Seccion.CONSULTA, Seccion.INSPECCION, Seccion.DEFECTOS)
+    private val gestion = setOf(Seccion.OPERACIONES, Seccion.FINANZAS, Seccion.GERENCIA)
+
+    internal fun iniciarSesion(perfil: PerfilLogistica) {
+        sesion.perfil = perfil
+        rolActual?.secciones?.firstOrNull()?.let { mostrarSeccion(it) }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,7 +66,8 @@ class MainActivity : AppCompatActivity() {
             ?.let { Seccion.valueOf(it) }
             ?: Seccion.LOGIN
 
-        if (savedInstanceState == null) {
+        if (savedInstanceState == null || seccionActual !in rolActual?.secciones.orEmpty()) {
+            seccionActual = Seccion.LOGIN
             mostrarSeccion(seccionActual, forzar = true)
         } else {
             actualizarVisibilidadNavegacion()
@@ -63,23 +79,38 @@ class MainActivity : AppCompatActivity() {
         binding.navConsulta.setOnClickListener { mostrarSeccion(Seccion.CONSULTA) }
         binding.navInspeccion.setOnClickListener { mostrarSeccion(Seccion.INSPECCION) }
         binding.navDefectos.setOnClickListener { mostrarSeccion(Seccion.DEFECTOS) }
-        binding.navPlanta.setOnClickListener { mostrarSeccion(Seccion.CONSUMO) }
+        binding.btnCerrarSesion.setOnClickListener {
+            FirebaseAuth.getInstance().signOut()
+            sesion.perfil = null
+            startActivity(Intent(this, MainActivity::class.java))
+            finish()
+        }
+        binding.navPlanta.setOnClickListener {
+            rolActual?.secciones?.firstOrNull { it in planta }?.let { mostrarSeccion(it) }
+        }
         binding.navLogistica.setOnClickListener { mostrarSeccion(Seccion.LOGISTICA) }
-        binding.navOperaciones.setOnClickListener { mostrarSeccion(Seccion.OPERACIONES) }
+        binding.navOperaciones.setOnClickListener {
+            rolActual?.secciones?.firstOrNull { it in gestion }?.let { mostrarSeccion(it) }
+        }
         binding.navResumenOperativo.setOnClickListener { mostrarSeccion(Seccion.OPERACIONES) }
         binding.navFinanzas.setOnClickListener { mostrarSeccion(Seccion.FINANZAS) }
         binding.navGerencia.setOnClickListener { mostrarSeccion(Seccion.GERENCIA) }
 
         // HU16 - Alerta por merma excesiva
         viewModel.alertaMerma.observe(this) { evento ->
-            evento.obtenerSiNoManejado()?.let(::mostrarAlertaMerma)
+            if (Seccion.CONSULTA in rolActual?.secciones.orEmpty()) {
+                evento.obtenerSiNoManejado()?.let(::mostrarAlertaMerma)
+            }
         }
         calidadViewModel.nuevasAlertas.observe(this) { evento ->
-            evento.obtenerSiNoManejado()?.let(::mostrarNuevasAlertasCalidad)
+            if (Seccion.DEFECTOS in rolActual?.secciones.orEmpty()) {
+                evento.obtenerSiNoManejado()?.let(::mostrarNuevasAlertasCalidad)
+            }
         }
     }
 
     fun mostrarSeccion(seccion: Seccion, forzar: Boolean = false) {
+        if (seccion != Seccion.LOGIN && seccion !in rolActual?.secciones.orEmpty()) return
         if (seccion == seccionActual && !forzar) return
         seccionActual = seccion
         actualizarVisibilidadNavegacion()
@@ -92,10 +123,21 @@ class MainActivity : AppCompatActivity() {
 
     private fun actualizarVisibilidadNavegacion() {
         val esLogin = seccionActual == Seccion.LOGIN
-        val esGestion = seccionActual in setOf(Seccion.OPERACIONES, Seccion.FINANZAS, Seccion.GERENCIA)
-        binding.llModulos.visibility = if (esLogin) View.GONE else View.VISIBLE
-        binding.llGestion.visibility = if (esGestion) View.VISIBLE else View.GONE
-        binding.llNavegacion.visibility = if (esLogin || esGestion || seccionActual == Seccion.LOGISTICA) View.GONE else View.VISIBLE
+        val esGestion = seccionActual in gestion
+        val permitidas = rolActual?.secciones.orEmpty()
+        binding.btnCerrarSesion.isVisible = !esLogin
+        binding.llModulos.isVisible = !esLogin
+        binding.llGestion.isVisible = esGestion
+        binding.llNavegacion.isVisible = seccionActual in planta
+        binding.navPlanta.isVisible = permitidas.any { it in planta }
+        binding.navPlanta.setText(
+            if (rolActual == RolTejisur.OPERARIO) R.string.modulo_produccion else R.string.modulo_planta
+        )
+        binding.navLogistica.isVisible = Seccion.LOGISTICA in permitidas
+        binding.navOperaciones.isVisible = permitidas.any { it in gestion }
+        binding.navResumenOperativo.isVisible = Seccion.OPERACIONES in permitidas
+        binding.navFinanzas.isVisible = Seccion.FINANZAS in permitidas
+        binding.navGerencia.isVisible = Seccion.GERENCIA in permitidas
         binding.navPlanta.isSelected = !esLogin && !esGestion && seccionActual != Seccion.LOGISTICA
         binding.navLogistica.isSelected = seccionActual == Seccion.LOGISTICA
         binding.navOperaciones.isSelected = esGestion
@@ -137,6 +179,7 @@ class MainActivity : AppCompatActivity() {
             Seccion.DEFECTOS to binding.navDefectos
         )
         pestanas.forEach { (seccion, vista) ->
+            vista.isVisible = seccion in rolActual?.secciones.orEmpty()
             val activa = seccion == seccionActual
             val color = ContextCompat.getColor(
                 this, if (activa) R.color.tejisur_primary else R.color.tejisur_text_secondary
@@ -177,6 +220,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun mostrarAlertasCalidad() {
+        if (Seccion.DEFECTOS !in rolActual?.secciones.orEmpty()) return
         val alertas = calidadViewModel.alertasReincidencia.value.orEmpty()
         val regla = getString(R.string.reincidencia_regla, calidadViewModel.umbralReincidencia)
         val historial = if (alertas.isEmpty()) getString(R.string.reincidencia_sin_alertas)

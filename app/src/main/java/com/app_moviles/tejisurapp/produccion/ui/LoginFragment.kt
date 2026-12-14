@@ -8,7 +8,8 @@ import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.commit
+import com.app_moviles.tejisurapp.RolTejisur
+import com.app_moviles.tejisurapp.logistica.model.PerfilLogistica
 
 // IMPORTS OFICIALES DE FIREBASE
 import com.google.firebase.auth.FirebaseAuth
@@ -63,72 +64,41 @@ class LoginFragment : Fragment() {
         val usuario = binding.etUsuario.text.toString().trim()
         val contrasena = binding.etContrasena.text.toString().trim()
 
-        if (!camposValidos(usuario, contrasena)) return
+        if (!binding.btnIniciarSesion.isEnabled || !camposValidos(usuario, contrasena)) return
 
-        // 1. Autenticación real con Firebase Authentication
-        auth.signInWithEmailAndPassword(usuario, contrasena)
-            .addOnCompleteListener { task ->
-                if (task.isSuccessful) {
-                    val uid = auth.currentUser?.uid ?: ""
-                    // 2. Consultar rol sin usar clases personalizadas
-                    consultarRolYRedirigir(uid)
-                } else {
-                    binding.etContrasena.text?.clear()
-                    Toast.makeText(
-                        requireContext(),
-                        "Acceso denegado: Usuario o contraseña incorrectos",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
+        binding.btnIniciarSesion.isEnabled = false
+        auth.signInWithEmailAndPassword(usuario, contrasena).addOnCompleteListener { task ->
+            val vista = _binding ?: return@addOnCompleteListener
+            val sesion = if (task.isSuccessful) task.result?.user?.uid else null
+            if (sesion != null) {
+                consultarRolYRedirigir(sesion)
+            } else {
+                vista.btnIniciarSesion.isEnabled = true
+                vista.etContrasena.text?.clear()
+                Toast.makeText(requireContext(), R.string.sesion_credenciales_invalidas, Toast.LENGTH_LONG).show()
             }
+        }
     }
 
     private fun consultarRolYRedirigir(uid: String) {
-        val userRef = database.getReference("usuarios").child(uid)
-
-        userRef.get().addOnSuccessListener { snapshot ->
-            if (snapshot.exists()) {
-                // Lectura directa de campos sin crear clases nuevas
-                val nombre = snapshot.child("nombre").getValue(String::class.java) ?: ""
-                val rol = snapshot.child("rol").getValue(String::class.java) ?: "OPERARIO"
-                requireContext().getSharedPreferences("perfil_$uid", 0).edit()
-                    .putString("nombre", nombre).putString("rol", rol).apply()
-
-                Toast.makeText(
-                    requireContext(),
-                    "¡Bienvenido $nombre ($rol)!",
-                    Toast.LENGTH_SHORT
-                ).show()
-
-                // Redirección por roles
-                when (rol) {
-                    "FINANZAS" -> (activity as? MainActivity)?.mostrarSeccion(MainActivity.Seccion.FINANZAS)
-                    "GERENCIA", "GERENTE_GENERAL" -> (activity as? MainActivity)?.mostrarSeccion(MainActivity.Seccion.GERENCIA)
-                    "OPERACIONES", "DIRECTORA_OPERACIONES" -> (activity as? MainActivity)?.mostrarSeccion(MainActivity.Seccion.OPERACIONES)
-                    "LOGISTICA", "JEFA_LOGISTICA", "OPERARIA_LIDER" -> {
-                        (activity as? MainActivity)?.mostrarSeccion(MainActivity.Seccion.LOGISTICA)
-                    }
-                    "ADMIN", "SUPERVISOR" -> {
-                        (activity as? MainActivity)?.mostrarSeccion(MainActivity.Seccion.CONSULTA)
-                    }
-                    else -> { // OPERARIO
-                        (activity as? MainActivity)?.mostrarSeccion(MainActivity.Seccion.CONSUMO)
-                            ?: run {
-                                parentFragmentManager.commit {
-                                    replace(android.R.id.content, RegistroConsumo())
-                                }
-                            }
-                    }
-                }
-            } else {
-                (activity as? MainActivity)?.mostrarSeccion(MainActivity.Seccion.CONSUMO)
+        database.getReference("usuarios").child(uid).get().addOnCompleteListener { consulta ->
+            val vista = _binding ?: return@addOnCompleteListener
+            if (auth.currentUser?.uid != uid) {
+                vista.btnIniciarSesion.isEnabled = true
+                return@addOnCompleteListener
             }
-        }.addOnFailureListener {
-            Toast.makeText(
-                requireContext(),
-                "Error al conectar con la base de datos de usuarios",
-                Toast.LENGTH_SHORT
-            ).show()
+            val datos = if (consulta.isSuccessful) consulta.result else null
+            val rol = datos?.child("rol")?.value as? String
+            if (RolTejisur.desde(rol) == null) {
+                auth.signOut()
+                vista.btnIniciarSesion.isEnabled = true
+                val mensaje = if (consulta.isSuccessful) R.string.sesion_sin_rol else R.string.sesion_error_perfil
+                Toast.makeText(requireContext(), mensaje, Toast.LENGTH_LONG).show()
+                return@addOnCompleteListener
+            }
+            val nombre = (datos?.child("nombre")?.value as? String)?.takeIf { it.isNotBlank() }
+                ?: auth.currentUser?.email.orEmpty()
+            (requireActivity() as MainActivity).iniciarSesion(PerfilLogistica(nombre, checkNotNull(rol)))
         }
     }
 

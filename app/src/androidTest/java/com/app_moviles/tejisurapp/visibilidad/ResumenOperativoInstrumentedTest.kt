@@ -9,6 +9,7 @@ import androidx.test.espresso.matcher.ViewMatchers.*
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.app_moviles.tejisurapp.MainActivity
+import com.app_moviles.tejisurapp.logistica.model.PerfilLogistica
 import com.app_moviles.tejisurapp.R
 import com.google.firebase.auth.FirebaseAuth
 import org.hamcrest.Matchers.containsString
@@ -25,7 +26,7 @@ class ResumenOperativoInstrumentedTest {
             escenario.onActivity { actividad ->
                 check(FirebaseAuth.getInstance().currentUser == null) { "Usar emulador sin cuenta real" }
                 actividad.getSharedPreferences("costos_operativos_local", 0).edit().clear().commit()
-                actividad.mostrarSeccion(MainActivity.Seccion.OPERACIONES)
+                actividad.iniciarSesion(PerfilLogistica("Operaciones de prueba", "OPERACIONES"))
             }
             onView(withId(R.id.selectorOrdenOperativa)).perform(click())
             onData(equalTo("OT-2026-001")).perform(click())

@@ -32,15 +32,19 @@ class VisibilidadInstrumentedTest {
                 val validado = GestionValidacion.validar(paquetes, "DES-001", perfil, fecha).estado!!
                 val discrepante = GestionValidacion.validar(validado, "DES-002", perfil, fecha).estado!!
                 val conforme = GestionConformidad.emitir(discrepante, "DES-001", perfil, fecha.plusMinutes(15)).estado!!
-                AlmacenLogistica(actividad, "local").guardar(conforme)
-                actividad.mostrarSeccion(MainActivity.Seccion.FINANZAS)
+                AlmacenLogistica(actividad, AlmacenLogistica.DESPACHOS_DEL_DISPOSITIVO).guardar(conforme)
+                actividad.iniciarSesion(PerfilLogistica("Finanzas de prueba", "FINANZAS"))
+                actividad.mostrarSeccion(MainActivity.Seccion.LOGISTICA)
             }
             onView(withText(containsString("Orden de compra: OC-2026-001"))).check(matches(isDisplayed()))
             onView(withText(containsString("Fecha de conformidad:"))).check(matches(isDisplayed()))
             onView(withText(containsString("OC-2026-002"))).check(doesNotExist())
             onView(withText(containsString("OC-2026-003"))).check(doesNotExist())
             evidencia("hu11-finanzas")
-            onView(withId(R.id.navGerencia)).perform(click())
+            onView(withId(R.id.navLogistica)).check(matches(withEffectiveVisibility(Visibility.GONE)))
+            escenario.onActivity { actividad ->
+                actividad.iniciarSesion(PerfilLogistica("Gerencia de prueba", "GERENCIA"))
+            }
             onView(withText(R.string.gerencia_titulo)).check(matches(isDisplayed()))
             evidencia("hu12-gerencia")
             onView(withText(containsString("Merma registrada: 7 %"))).perform(scrollTo()).check(matches(isDisplayed()))
@@ -56,8 +60,9 @@ class VisibilidadInstrumentedTest {
         ActivityScenario.launch(MainActivity::class.java).use { escenario ->
             escenario.onActivity { actividad ->
                 check(FirebaseAuth.getInstance().currentUser == null)
-                AlmacenLogistica(actividad, "local").guardar(DatosDemoLogistica.inicial())
-                actividad.mostrarSeccion(MainActivity.Seccion.FINANZAS)
+                AlmacenLogistica(actividad, AlmacenLogistica.DESPACHOS_DEL_DISPOSITIVO).guardar(DatosDemoLogistica.inicial())
+                actividad.iniciarSesion(PerfilLogistica("Finanzas de prueba", "FINANZAS"))
+                actividad.mostrarSeccion(MainActivity.Seccion.LOGISTICA)
             }
             onView(withText(R.string.finanzas_vacio)).check(matches(isDisplayed()))
         }
