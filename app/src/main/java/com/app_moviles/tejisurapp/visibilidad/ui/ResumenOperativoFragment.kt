@@ -58,6 +58,7 @@ class ResumenOperativoFragment : Fragment() {
                     setTextColor(ContextCompat.getColor(context, R.color.tejisur_primary))
                     if (titulo) setTypeface(null, android.graphics.Typeface.BOLD)
                     setPadding(0, espacio(8), 0, espacio(8))
+                    estilizarGestion(titulo)
                 })
             }
             fun selector(etiqueta: String, opciones: List<String>, actual: String?, cambiar: (String?) -> Unit) {

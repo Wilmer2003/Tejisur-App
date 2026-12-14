@@ -21,6 +21,7 @@ import com.app_moviles.tejisurapp.databinding.ActivityMainBinding
 import com.app_moviles.tejisurapp.logistica.ui.LogisticaFragment
 import com.app_moviles.tejisurapp.visibilidad.ui.ResumenOperativoFragment
 import com.app_moviles.tejisurapp.visibilidad.ui.FinanzasFragment
+import com.app_moviles.tejisurapp.visibilidad.ui.GerenciaFragment
 import com.app_moviles.tejisurapp.produccion.model.AlertaMerma
 import com.app_moviles.tejisurapp.produccion.ui.ConsultaMermasFragment
 import com.app_moviles.tejisurapp.produccion.ui.LoginFragment
@@ -31,7 +32,7 @@ import com.app_moviles.tejisurapp.produccion.ui.RegistroMermaFragment
 class MainActivity : AppCompatActivity() {
 
     // PASO 01: Declaro mi variable con el tipo de control
-    enum class Seccion { LOGIN, CONSUMO, MERMA, CONSULTA, INSPECCION, DEFECTOS, LOGISTICA, OPERACIONES, FINANZAS }
+    enum class Seccion { LOGIN, CONSUMO, MERMA, CONSULTA, INSPECCION, DEFECTOS, LOGISTICA, OPERACIONES, FINANZAS, GERENCIA }
 
     private lateinit var binding: ActivityMainBinding
 
@@ -67,6 +68,7 @@ class MainActivity : AppCompatActivity() {
         binding.navOperaciones.setOnClickListener { mostrarSeccion(Seccion.OPERACIONES) }
         binding.navResumenOperativo.setOnClickListener { mostrarSeccion(Seccion.OPERACIONES) }
         binding.navFinanzas.setOnClickListener { mostrarSeccion(Seccion.FINANZAS) }
+        binding.navGerencia.setOnClickListener { mostrarSeccion(Seccion.GERENCIA) }
 
         // HU16 - Alerta por merma excesiva
         viewModel.alertaMerma.observe(this) { evento ->
@@ -90,7 +92,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun actualizarVisibilidadNavegacion() {
         val esLogin = seccionActual == Seccion.LOGIN
-        val esGestion = seccionActual in setOf(Seccion.OPERACIONES, Seccion.FINANZAS)
+        val esGestion = seccionActual in setOf(Seccion.OPERACIONES, Seccion.FINANZAS, Seccion.GERENCIA)
         binding.llModulos.visibility = if (esLogin) View.GONE else View.VISIBLE
         binding.llGestion.visibility = if (esGestion) View.VISIBLE else View.GONE
         binding.llNavegacion.visibility = if (esLogin || esGestion || seccionActual == Seccion.LOGISTICA) View.GONE else View.VISIBLE
@@ -99,7 +101,8 @@ class MainActivity : AppCompatActivity() {
         binding.navOperaciones.isSelected = esGestion
         binding.navResumenOperativo.isSelected = seccionActual == Seccion.OPERACIONES
         binding.navFinanzas.isSelected = seccionActual == Seccion.FINANZAS
-        listOf(binding.navResumenOperativo, binding.navFinanzas).forEach { pestaña ->
+        binding.navGerencia.isSelected = seccionActual == Seccion.GERENCIA
+        listOf(binding.navResumenOperativo, binding.navFinanzas, binding.navGerencia).forEach { pestaña ->
             pestaña.setTypeface(null, if (pestaña.isSelected) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
         }
         listOf(binding.navPlanta, binding.navLogistica, binding.navOperaciones).forEach { pestaña ->
@@ -120,6 +123,7 @@ class MainActivity : AppCompatActivity() {
         Seccion.LOGISTICA -> LogisticaFragment()
         Seccion.OPERACIONES -> ResumenOperativoFragment()
         Seccion.FINANZAS -> FinanzasFragment()
+        Seccion.GERENCIA -> GerenciaFragment()
     }
 
     /** Resalta la pestaña activa con el color primario de TEJISUR. */
