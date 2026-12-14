@@ -1,0 +1,7 @@
+<resources>
+    <string name="sesion_cerrar">Cerrar sesión</string>
+    <string name="sesion_credenciales_invalidas">Revisa el correo y la contraseña e inténtalo de nuevo.</string>
+    <string name="sesion_sin_rol">Esta cuenta necesita un rol válido asignado en Tejisur.</string>
+    <string name="sesion_error_perfil">No se pudo consultar el perfil. Inténtalo de nuevo.</string>
+    <string name="sesion_sin_permiso">Tu rol no permite realizar esta acción.</string>
+</resources>

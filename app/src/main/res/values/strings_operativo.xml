@@ -3,7 +3,7 @@
     <string name="modulo_gestion">Gestión</string>
     <string name="modulo_gerencia">Gerencia</string>
     <string name="gerencia_titulo">Indicadores de gestión</string>
-    <string name="gerencia_origen">Registros disponibles de Producción, Calidad y Logística del usuario actual. Datos de ejemplo y de la sesión; despachos locales. No representa un período completo de operación de la empresa.</string>
+    <string name="gerencia_origen">Registros disponibles de Producción, Calidad y Logística. Datos de ejemplo y de la sesión; despachos locales. No representa un período completo de operación de la empresa.</string>
     <string name="gerencia_merma">Porcentaje de merma registrada por lote</string>
     <string name="gerencia_formula">Fórmula: merma registrada / consumo registrado × 100. Se calcula por orden, lote y unidad; kg y metros se mantienen separados.</string>
     <string name="gerencia_sin_datos">Sin datos</string>
@@ -20,7 +20,7 @@
     <string name="gerencia_plazo">Horizonte de las metas: 6 meses después del despliegue operativo. No se ha registrado una fecha de despliegue para evaluar ese horizonte.</string>
     <string name="modulo_finanzas">Finanzas</string>
     <string name="finanzas_titulo">Despachos aptos para facturar</string>
-    <string name="finanzas_ayuda">Se muestran únicamente los despachos con conformidad registrada por Logística. Información del usuario actual en este dispositivo. Esta consulta no emite facturas.</string>
+    <string name="finanzas_ayuda">Se muestran únicamente los despachos con conformidad registrada por Logística. Despachos compartidos entre perfiles en este dispositivo. Esta consulta no emite facturas.</string>
     <string name="finanzas_total">Despachos conformes: %1$d</string>
     <string name="finanzas_vacio">Aún no hay despachos con conformidad. Los pendientes y los que tienen discrepancias no aparecen en esta lista.</string>
     <string name="finanzas_fila">%1$s\nOrden de compra: %2$s\nOrden de trabajo: %3$s\nFecha de conformidad: %4$s</string>
@@ -30,7 +30,7 @@
     <item name="entradaCostoOperativo" type="id" />
     <string name="modulo_operaciones">Operaciones</string>
     <string name="operativo_titulo">Resumen operativo</string>
-    <string name="operativo_origen">Registros de ejemplo y de la sesión actual. Despachos y costos guardados en este dispositivo por usuario. Costos de referencia ingresados manualmente; sin conexión al ERP.</string>
+    <string name="operativo_origen">Registros de ejemplo y de la sesión actual. Despachos compartidos en este dispositivo y costos guardados por usuario. Costos de referencia ingresados manualmente; sin conexión al ERP.</string>
     <string name="operativo_todos">Todos</string>
     <string name="operativo_orden">Orden de trabajo</string>
     <string name="operativo_lote">Lote</string>

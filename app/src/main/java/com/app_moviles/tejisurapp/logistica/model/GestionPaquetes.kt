@@ -3,6 +3,7 @@ package com.app_moviles.tejisurapp.logistica.model
 import java.time.LocalDateTime
 
 enum class ErrorLogistica {
+    SIN_PERMISO,
     SIN_SELECCION, NO_ENCONTRADO, PAQUETES_PENDIENTES, SIN_VALIDACION,
     CON_DISCREPANCIAS, VALIDACION_DESACTUALIZADA, YA_CONFORME, GUARDADO_FALLIDO, PEDIDO_VACIO
 }

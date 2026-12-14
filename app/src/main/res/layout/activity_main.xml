@@ -47,6 +47,15 @@
             android:text="@string/modulo_gestion"
             android:textColor="@color/tejisur_primary"
             android:textStyle="bold" />
+        <TextView
+            android:id="@+id/btnCerrarSesion"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackground"
+            android:gravity="center"
+            android:paddingHorizontal="12dp"
+            android:text="@string/sesion_cerrar"
+            android:textColor="@color/tejisur_primary" />
     </LinearLayout>
 
     <LinearLayout

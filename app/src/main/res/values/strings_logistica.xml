@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="modulo_planta">Producción y calidad</string>
+    <string name="modulo_produccion">Producción</string>
     <string name="modulo_logistica">Logística</string>
     <string name="logistica_pedido">Pedido</string>
     <string name="logistica_paquetes">Paquetes</string>

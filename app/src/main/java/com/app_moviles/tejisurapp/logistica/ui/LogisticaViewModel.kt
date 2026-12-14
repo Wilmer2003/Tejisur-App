@@ -12,25 +12,17 @@ import com.app_moviles.tejisurapp.logistica.model.GestionPaquetes
 import com.app_moviles.tejisurapp.logistica.model.GestionValidacion
 import com.app_moviles.tejisurapp.logistica.model.GestionConformidad
 import com.app_moviles.tejisurapp.logistica.model.PerfilLogistica
-import com.google.firebase.auth.FirebaseAuth
+import com.app_moviles.tejisurapp.RolTejisur
 import java.time.LocalDateTime
 
 enum class PantallaLogistica { PAQUETES, PEDIDO, VALIDACION, CONFORMIDAD, DEVOLUCION }
 
 class LogisticaViewModel(application: Application) : AndroidViewModel(application) {
-    private val usuario = FirebaseAuth.getInstance().currentUser
-    private val almacen = AlmacenLogistica(application, usuario?.uid ?: "local")
+    private val almacen = AlmacenLogistica(application, AlmacenLogistica.DESPACHOS_DEL_DISPOSITIVO)
     private val carga = runCatching { almacen.cargar() }
     private val _estado = MutableLiveData(carga.getOrNull())
     val estado: LiveData<EstadoLogistica?> = _estado
     val errorCarga: Boolean get() = carga.isFailure
-    val perfil: PerfilLogistica
-        get() {
-            val datos = getApplication<Application>().getSharedPreferences("perfil_${usuario?.uid}", 0)
-            return PerfilLogistica(datos.getString("nombre", null)?.takeIf { it.isNotBlank() }
-                ?: usuario?.email ?: "Usuario local", datos.getString("rol", "Usuario") ?: "Usuario")
-        }
-
     var pantalla = PantallaLogistica.PAQUETES
         private set
     var ordenCompra: String? = null
@@ -77,7 +69,10 @@ class LogisticaViewModel(application: Application) : AndroidViewModel(applicatio
         notificar()
     }
 
-    fun confirmarPaquetes(): CambioLogistica {
+    internal fun confirmarPaquetes(perfil: PerfilLogistica?): CambioLogistica {
+        if (perfil == null || RolTejisur.desde(perfil.rol)?.puedeConfirmarPaquetes != true) {
+            return CambioLogistica(error = ErrorLogistica.SIN_PERMISO)
+        }
         val actual = _estado.value ?: return CambioLogistica(error = ErrorLogistica.GUARDADO_FALLIDO)
         val cambio = GestionPaquetes.confirmar(actual, ordenTrabajo.orEmpty(), seleccion, perfil, LocalDateTime.now())
         val resultado = guardar(cambio)
@@ -97,14 +92,20 @@ class LogisticaViewModel(application: Application) : AndroidViewModel(applicatio
         return cambio
     }
 
-    fun validarDespacho(): CambioLogistica {
+    internal fun validarDespacho(perfil: PerfilLogistica?): CambioLogistica {
+        if (perfil == null || RolTejisur.desde(perfil.rol)?.puedeValidar != true) {
+            return CambioLogistica(error = ErrorLogistica.SIN_PERMISO)
+        }
         val actual = _estado.value ?: return CambioLogistica(error = ErrorLogistica.GUARDADO_FALLIDO)
         val despacho = actual.despachos.find { it.ordenCompra == ordenCompra }
             ?: return CambioLogistica(error = ErrorLogistica.NO_ENCONTRADO)
         return guardar(GestionValidacion.validar(actual, despacho.id, perfil, LocalDateTime.now()))
     }
 
-    fun emitirConformidad(despachoId: String): CambioLogistica {
+    internal fun emitirConformidad(despachoId: String, perfil: PerfilLogistica?): CambioLogistica {
+        if (perfil == null || RolTejisur.desde(perfil.rol)?.puedeValidar != true) {
+            return CambioLogistica(error = ErrorLogistica.SIN_PERMISO)
+        }
         val actual = _estado.value ?: return CambioLogistica(error = ErrorLogistica.GUARDADO_FALLIDO)
         return guardar(GestionConformidad.emitir(actual, despachoId, perfil, LocalDateTime.now()))
     }

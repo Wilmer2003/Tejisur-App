@@ -7,8 +7,12 @@ import org.json.JSONObject
 import java.io.IOException
 import java.time.LocalDateTime
 
-/** Cada escritura conserva estados, auditoría y avisos en un documento por usuario. */
+/** Guarda estados, auditoría y avisos de forma conjunta. La app usa un almacén compartido en el dispositivo. */
 class AlmacenLogistica(contexto: Context, usuarioId: String) {
+    companion object {
+        const val DESPACHOS_DEL_DISPOSITIVO = "equipo"
+    }
+
     private val preferencias = contexto.getSharedPreferences("logistica_$usuarioId", Context.MODE_PRIVATE)
 
     fun cargar(): EstadoLogistica {
