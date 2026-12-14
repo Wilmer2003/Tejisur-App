@@ -19,6 +19,7 @@ import com.app_moviles.tejisurapp.calidad.ui.ConsultaDefectosFragment
 import com.app_moviles.tejisurapp.calidad.ui.RegistroInspeccionFragment
 import com.app_moviles.tejisurapp.databinding.ActivityMainBinding
 import com.app_moviles.tejisurapp.logistica.ui.LogisticaFragment
+import com.app_moviles.tejisurapp.visibilidad.ui.ResumenOperativoFragment
 import com.app_moviles.tejisurapp.produccion.model.AlertaMerma
 import com.app_moviles.tejisurapp.produccion.ui.ConsultaMermasFragment
 import com.app_moviles.tejisurapp.produccion.ui.LoginFragment
@@ -29,7 +30,7 @@ import com.app_moviles.tejisurapp.produccion.ui.RegistroMermaFragment
 class MainActivity : AppCompatActivity() {
 
     // PASO 01: Declaro mi variable con el tipo de control
-    enum class Seccion { LOGIN, CONSUMO, MERMA, CONSULTA, INSPECCION, DEFECTOS, LOGISTICA }
+    enum class Seccion { LOGIN, CONSUMO, MERMA, CONSULTA, INSPECCION, DEFECTOS, LOGISTICA, OPERACIONES }
 
     private lateinit var binding: ActivityMainBinding
 
@@ -62,6 +63,7 @@ class MainActivity : AppCompatActivity() {
         binding.navDefectos.setOnClickListener { mostrarSeccion(Seccion.DEFECTOS) }
         binding.navPlanta.setOnClickListener { mostrarSeccion(Seccion.CONSUMO) }
         binding.navLogistica.setOnClickListener { mostrarSeccion(Seccion.LOGISTICA) }
+        binding.navOperaciones.setOnClickListener { mostrarSeccion(Seccion.OPERACIONES) }
 
         // HU16 - Alerta por merma excesiva
         viewModel.alertaMerma.observe(this) { evento ->
@@ -86,10 +88,11 @@ class MainActivity : AppCompatActivity() {
     private fun actualizarVisibilidadNavegacion() {
         val esLogin = seccionActual == Seccion.LOGIN
         binding.llModulos.visibility = if (esLogin) View.GONE else View.VISIBLE
-        binding.llNavegacion.visibility = if (esLogin || seccionActual == Seccion.LOGISTICA) View.GONE else View.VISIBLE
-        binding.navPlanta.isSelected = !esLogin && seccionActual != Seccion.LOGISTICA
+        binding.llNavegacion.visibility = if (esLogin || seccionActual in setOf(Seccion.LOGISTICA, Seccion.OPERACIONES)) View.GONE else View.VISIBLE
+        binding.navPlanta.isSelected = !esLogin && seccionActual !in setOf(Seccion.LOGISTICA, Seccion.OPERACIONES)
         binding.navLogistica.isSelected = seccionActual == Seccion.LOGISTICA
-        listOf(binding.navPlanta, binding.navLogistica).forEach { pestaña ->
+        binding.navOperaciones.isSelected = seccionActual == Seccion.OPERACIONES
+        listOf(binding.navPlanta, binding.navLogistica, binding.navOperaciones).forEach { pestaña ->
             pestaña.setBackgroundColor(ContextCompat.getColor(this,
                 if (pestaña.isSelected) R.color.tejisur_primary else R.color.tejisur_surface))
             pestaña.setTextColor(ContextCompat.getColor(this,
@@ -105,6 +108,7 @@ class MainActivity : AppCompatActivity() {
         Seccion.INSPECCION -> RegistroInspeccionFragment()
         Seccion.DEFECTOS -> ConsultaDefectosFragment()
         Seccion.LOGISTICA -> LogisticaFragment()
+        Seccion.OPERACIONES -> ResumenOperativoFragment()
     }
 
     /** Resalta la pestaña activa con el color primario de TEJISUR. */

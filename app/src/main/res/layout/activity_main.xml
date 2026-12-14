@@ -37,6 +37,16 @@
             android:text="@string/modulo_logistica"
             android:textColor="@color/tejisur_primary"
             android:textStyle="bold" />
+        <TextView
+            android:id="@+id/navOperaciones"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:background="?android:attr/selectableItemBackground"
+            android:gravity="center"
+            android:text="@string/modulo_operaciones"
+            android:textColor="@color/tejisur_primary"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <FrameLayout

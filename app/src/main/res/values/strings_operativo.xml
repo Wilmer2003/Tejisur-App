@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="scrollResumenOperativo" type="id" />
+    <item name="selectorOrdenOperativa" type="id" />
+    <item name="selectorLoteOperativo" type="id" />
+    <item name="entradaCostoOperativo" type="id" />
+    <string name="modulo_operaciones">Operaciones</string>
+    <string name="operativo_titulo">Resumen operativo</string>
+    <string name="operativo_origen">Registros de ejemplo y de la sesión actual. Despachos y costos guardados en este dispositivo por usuario. Costos de referencia ingresados manualmente; sin conexión al ERP.</string>
+    <string name="operativo_todos">Todos</string>
+    <string name="operativo_orden">Orden de trabajo</string>
+    <string name="operativo_lote">Lote</string>
+    <string name="operativo_mermas">Mermas y costo</string>
+    <string name="operativo_sin_mermas">Sin registros de merma para esta selección.</string>
+    <string name="operativo_sin_costo">Sin costo registrado</string>
+    <string name="operativo_fila_merma">%1$s · %2$s\nMerma: %3$s %4$s\nCosto unitario: %5$s\nCosto de merma: %6$s</string>
+    <string name="operativo_registrar_costo">Registrar costo unitario</string>
+    <string name="operativo_costo_hint">S/ por %1$s</string>
+    <string name="operativo_costo_ayuda">%1$s · %2$s\nIngrese el costo de referencia en soles por %3$s para este lote. Se aplica a las mermas de esa unidad. No modifica registros del ERP.</string>
+    <string name="operativo_costo_error">Ingrese un valor entre 0 y 999999999, con hasta 4 decimales.</string>
+    <string name="operativo_guardar">Guardar</string>
+    <string name="operativo_error_costos">No se pudieron recuperar los costos. No se sobrescribirá la información guardada.</string>
+    <string name="operativo_guardado_error">No se pudo guardar el costo. Inténtelo nuevamente.</string>
+    <string name="operativo_total_costo">Subtotal con costo registrado: %1$s\nGrupos de merma sin costo: %2$d. El subtotal no incluye esos grupos.</string>
+    <string name="operativo_calidad">Resultados de calidad</string>
+    <string name="operativo_sin_calidad">Sin inspecciones para esta selección.</string>
+    <string name="operativo_totales_calidad">Aprobadas: %1$d\nRechazadas: %2$d\nEn reproceso: %3$d\nTotal de prendas inspeccionadas registradas: %4$d</string>
+    <string name="operativo_despachos">Estado de despachos</string>
+    <string name="operativo_alcance_despachos">Despachos de la orden seleccionada; no se filtran por lote porque Logística registra el despacho por orden.</string>
+    <string name="operativo_error_logistica">No se pudieron recuperar los despachos.</string>
+    <string name="operativo_totales_despachos">Pendientes de conformidad: %1$d · Conformes: %2$d</string>
+    <string name="operativo_fila_despacho">%1$s · %2$s\n%3$s</string>
+    <string name="operativo_conforme">Conforme</string>
+    <string name="operativo_discrepancias">Con discrepancias</string>
+    <string name="operativo_validado">Validado · Pendiente de conformidad</string>
+    <string name="operativo_pendiente">Pendiente de validación</string>
+</resources>
