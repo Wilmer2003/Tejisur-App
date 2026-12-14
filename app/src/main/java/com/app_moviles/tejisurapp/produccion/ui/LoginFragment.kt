@@ -102,7 +102,10 @@ class LoginFragment : Fragment() {
 
                 // Redirección por roles
                 when (rol) {
-                    "LOGISTICA", "JEFA_LOGISTICA", "OPERARIA_LIDER", "FINANZAS" -> {
+                    "FINANZAS" -> (activity as? MainActivity)?.mostrarSeccion(MainActivity.Seccion.FINANZAS)
+                    "GERENCIA", "GERENTE_GENERAL" -> (activity as? MainActivity)?.mostrarSeccion(MainActivity.Seccion.GERENCIA)
+                    "OPERACIONES", "DIRECTORA_OPERACIONES" -> (activity as? MainActivity)?.mostrarSeccion(MainActivity.Seccion.OPERACIONES)
+                    "LOGISTICA", "JEFA_LOGISTICA", "OPERARIA_LIDER" -> {
                         (activity as? MainActivity)?.mostrarSeccion(MainActivity.Seccion.LOGISTICA)
                     }
                     "ADMIN", "SUPERVISOR" -> {
