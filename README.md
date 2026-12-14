@@ -80,16 +80,15 @@ Sigue estos sencillos pasos para compilar y ejecutar la aplicación en tu entorn
 
 ## 🔑 Acceso a la app (Login)
 
-Las claves se entregan por privado. La cuenta original `operario01@gmail.com` tiene el rol Operario (`OPERARIO`) y conserva su configuración en **Firebase Authentication**.
+La cuenta de Operario conserva su configuración en **Firebase Authentication**.
 
-Las cuatro cuentas demo se identifican por correo y rol.
-
-| Correo | Rol |
-|---|---|
-| `logistica.demo@example.com` | Logística (`LOGISTICA`) |
-| `operaciones.demo@example.com` | Operaciones (`OPERACIONES`) |
-| `finanzas.demo@example.com` | Finanzas (`FINANZAS`) |
-| `gerencia.demo@example.com` | Gerencia (`GERENCIA`) |
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Operario | `operario01@gmail.com` | `123456` |
+| Logística | `logistica.demo@example.com` | `654321` |
+| Operaciones | `operaciones.demo@example.com` | `654321` |
+| Finanzas | `finanzas.demo@example.com` | `654321` |
+| Gerencia | `gerencia.demo@example.com` | `654321` |
 
 ### Prueba de acceso y cambio de cuenta
 
