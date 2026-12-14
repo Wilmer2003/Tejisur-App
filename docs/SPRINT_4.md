@@ -8,7 +8,7 @@ No se han modificado los documentos compartidos.
 | Historia | Alcance | Rama |
 | --- | --- | --- |
 | HU10 | Resumen de merma, costo, calidad y despachos | feature/sprint-4-hu10 |
-| HU11 | Consulta de despachos con conformidad y su fecha | Pendiente |
+| HU11 | Consulta de despachos con conformidad y su fecha | feature/sprint-4-hu11 |
 | HU12 | Indicadores, metas SMART y fechas disponibles | Pendiente |
 
 Se mantiene el checkout `Tejisur-App-sprint3`; no se ha creado otra carpeta de aplicación.
@@ -40,7 +40,7 @@ Reglas:
 
 ## HU10 - Prueba manual
 
-1. Ejecutar app e iniciar sesión. Abrir **Operaciones** en la barra superior.
+1. Ejecutar app e iniciar sesión. Abrir **Gestión > Operaciones** en la barra superior.
 2. Elegir OT-2026-001 y L-0102: la merma de dos etapas suma **5.6 kg**.
 3. Registrar costo **25.50 S/ por kg**: costo de merma esperado **S/ 142.80**.
 4. Cambiar al lote L-0101: comprobar **3.84 kg**, calidad **143 aprobadas,
@@ -89,3 +89,31 @@ sequenceDiagram
 - test/.../visibilidad/ConsultaOperativaTest.kt: costo, filtros, unidades y ausencia de datos.
 
 Los archivos Kotlin se encuentran en `app/src/main/java/com/app_moviles/tejisurapp/`.
+
+## HU11 - Finanzas
+
+La rama HU11 parte de HU10; las historias quedan en commits separados y acumulados.
+Una sola pantalla en **Gestión > Finanzas** consulta las conformidades actuales de
+LogisticaViewModel. ConsultaFinanzas selecciona exclusivamente despachos con
+conformidad, ordena por fecha descendente y conserva los identificadores y fechas originales.
+No crea otra copia de los despachos ni exige un aviso para mostrarlos. Una validación
+correcta sin conformidad no basta. FINANZAS entra directamente a esta consulta al iniciar sesión.
+
+Prueba: emitir conformidad a OC-2026-001 en Logística, mantener OC-2026-002 con
+discrepancias y OC-2026-003 pendiente. En Finanzas debe aparecer únicamente DES-001,
+OC-2026-001 y la misma fecha de conformidad. Si no hay conformidades se muestra un
+mensaje vacío explícito; un fallo de carga se distingue de una lista sin registros.
+
+```mermaid
+sequenceDiagram
+    actor Finanzas
+    participant UI as Despachos aptos
+    participant VM as LogisticaViewModel
+    participant Consulta as ConsultaFinanzas
+    Finanzas->>UI: Abrir consulta
+    UI->>VM: Observar despachos del usuario
+    VM-->>UI: Estado actual de Logística
+    UI->>Consulta: Filtrar conformidades y ordenar por fecha
+    Consulta-->>UI: Despachos aptos con OC, OT y fecha
+    UI-->>Finanzas: Mostrar lista o mensaje sin conformidades
+```

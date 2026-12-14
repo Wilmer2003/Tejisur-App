@@ -44,9 +44,35 @@
             android:layout_weight="1"
             android:background="?android:attr/selectableItemBackground"
             android:gravity="center"
-            android:text="@string/modulo_operaciones"
+            android:text="@string/modulo_gestion"
             android:textColor="@color/tejisur_primary"
             android:textStyle="bold" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/llGestion"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:visibility="gone">
+        <TextView
+            android:id="@+id/navResumenOperativo"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:background="?android:attr/selectableItemBackground"
+            android:text="@string/modulo_operaciones"
+            android:textColor="@color/tejisur_primary" />
+        <TextView
+            android:id="@+id/navFinanzas"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:background="?android:attr/selectableItemBackground"
+            android:text="@string/modulo_finanzas"
+            android:textColor="@color/tejisur_primary" />
     </LinearLayout>
 
     <FrameLayout
