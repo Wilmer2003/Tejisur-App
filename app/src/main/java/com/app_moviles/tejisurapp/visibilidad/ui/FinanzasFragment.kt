@@ -36,6 +36,7 @@ class FinanzasFragment : Fragment() {
                     if (titulo) setTypeface(null, android.graphics.Typeface.BOLD)
                     val espacio = (10 * resources.displayMetrics.density).toInt()
                     setPadding(0, espacio, 0, espacio)
+                    estilizarGestion(titulo)
                 })
             }
             texto(getString(R.string.finanzas_titulo), true)

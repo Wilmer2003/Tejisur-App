@@ -73,6 +73,15 @@
             android:background="?android:attr/selectableItemBackground"
             android:text="@string/modulo_finanzas"
             android:textColor="@color/tejisur_primary" />
+        <TextView
+            android:id="@+id/navGerencia"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:background="?android:attr/selectableItemBackground"
+            android:text="@string/modulo_gerencia"
+            android:textColor="@color/tejisur_primary" />
     </LinearLayout>
 
     <FrameLayout

@@ -3,7 +3,6 @@ package com.app_moviles.tejisurapp.visibilidad.model
 import com.app_moviles.tejisurapp.calidad.model.InspeccionCalidad
 import com.app_moviles.tejisurapp.logistica.model.Despacho
 import com.app_moviles.tejisurapp.logistica.model.EstadoDespacho
-import com.app_moviles.tejisurapp.produccion.model.ConsumoMateriaPrima
 import com.app_moviles.tejisurapp.produccion.model.MermaProduccion
 import com.app_moviles.tejisurapp.produccion.model.UnidadMedida
 import java.math.BigDecimal

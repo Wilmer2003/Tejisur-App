@@ -1,6 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="modulo_gestion">Gestión</string>
+    <string name="modulo_gerencia">Gerencia</string>
+    <string name="gerencia_titulo">Indicadores de gestión</string>
+    <string name="gerencia_origen">Registros disponibles de Producción, Calidad y Logística del usuario actual. Datos de ejemplo y de la sesión; despachos locales. No representa un período completo de operación de la empresa.</string>
+    <string name="gerencia_merma">Porcentaje de merma registrada por lote</string>
+    <string name="gerencia_formula">Fórmula: merma registrada / consumo registrado × 100. Se calcula por orden, lote y unidad; kg y metros se mantienen separados.</string>
+    <string name="gerencia_sin_datos">Sin datos</string>
+    <string name="gerencia_sin_consumo">Sin datos: consumo cero o no registrado en esa unidad</string>
+    <string name="gerencia_fila_merma">%1$s · %2$s\nMerma: %3$s / Consumo: %4$s %5$s\nMerma registrada: %6$s</string>
+    <string name="gerencia_meta_merma" formatted="false">Meta SMART del proyecto: reducir la discrepancia de inventario por merma NO registrada de 8 % a menos de 1.5 % por lote. El porcentaje mostrado mide merma registrada, una medida diferente. Sin conciliación de inventario no se puede afirmar el cumplimiento de esa meta.</string>
+    <string name="gerencia_meta_calidad">Calidad: totales de inspecciones registradas. No hay una meta numérica específica de calidad en los objetivos SMART consultados.</string>
+    <string name="gerencia_estados">Pendientes de validación: %1$d\nValidados sin conformidad: %2$d\nCon discrepancias: %3$d\nConformes: %4$d</string>
+    <string name="gerencia_fechas">Fechas disponibles para habilitación</string>
+    <string name="gerencia_fecha_ausente">No registrada</string>
+    <string name="gerencia_fila_fechas">%1$s · %2$s\nÚltima validación: %3$s\nConformidad: %4$s\nMinutos entre validación y conformidad: %5$s</string>
+    <string name="gerencia_meta_facturacion">Meta SMART: pasar de 3-5 días hábiles a menos de 24 horas para validar y emitir facturas. Solo están disponibles las fechas de validación y conformidad; no hay fecha de preparación inicial ni de emisión de factura. El tramo mostrado no permite evaluar el plazo completo.</string>
+    <string name="gerencia_meta_penalidades" formatted="false">Meta SMART: 0 % de penalidades contractuales por retraso. Sin registros de contratos, entregas y penalidades no se puede evaluar; no se asume 0 %.</string>
+    <string name="gerencia_plazo">Horizonte de las metas: 6 meses después del despliegue operativo. No se ha registrado una fecha de despliegue para evaluar ese horizonte.</string>
     <string name="modulo_finanzas">Finanzas</string>
     <string name="finanzas_titulo">Despachos aptos para facturar</string>
     <string name="finanzas_ayuda">Se muestran únicamente los despachos con conformidad registrada por Logística. Información del usuario actual en este dispositivo. Esta consulta no emite facturas.</string>
