@@ -221,11 +221,34 @@ Se conservan los archivos personales de Android Studio fuera de los commits.
 ## Interfaces para revisión
 
 Una pantalla principal por historia; los resultados y los estados vacíos aparecen
-dentro de esa pantalla. Estas son capturas de la implementación Android, no una
-modificación del proyecto externo de Stitch.
+dentro de esa pantalla. Las imágenes siguientes son capturas de la implementación
+Android. Los prototipos de Stitch se encuentran en la sección posterior.
 
 ![HU10 - Resumen operativo con costo calculado](prototipos-sprint4/hu10-operaciones.png)
 
 ![HU11 - Despachos conformes para Finanzas](prototipos-sprint4/hu11-finanzas.png)
 
 ![HU12 - Indicadores de Gerencia](prototipos-sprint4/hu12-gerencia.png)
+
+## Prototipos del Sprint 4 en Stitch
+
+Se crearon y revisaron tres interfaces móviles en el
+[proyecto TEJISUR de Stitch](https://stitch.google.com/projects/15819576396174991745),
+una por historia:
+
+- [S4 HU10 - Resumen operativo](https://stitch.google.com/preview/15819576396174991745?node-id=c5cb9ece7fab4db1b40bc4278f933fbc).
+- [S4 HU11 - Despachos aptos para facturar](https://stitch.google.com/preview/15819576396174991745?node-id=aa2e184a4ac84e7bb57e3a359a78ec57).
+- [S4 HU12 - Indicadores de gestión](https://stitch.google.com/preview/15819576396174991745?node-id=bdab162fd9104cc089d1ad72ad39820b).
+
+Los marcos finales tienen ancho de 390 px y contenido móvil de 844 px de alto
+con desplazamiento interno. Se conservaron las interfaces de los sprints anteriores
+y se retiraron los tres borradores de escritorio reemplazados.
+
+Se comprobó en HU10 el filtro L-0102 (5.6 kg y costo S/ 142.80), el cambio de costo
+a S/ 30 (resultado S/ 168.00) y la cancelación sin modificar el valor guardado.
+También se verificaron el caso de metros sin costo registrado, la fecha de
+conformidad en HU11 y el desplazamiento y detalle de las metas SMART en HU12.
+
+Los diseños se guardan en Stitch; este commit registra sus referencias y el
+recorrido verificado. Los enlaces pueden requerir iniciar sesión con una cuenta
+que tenga acceso al proyecto.
